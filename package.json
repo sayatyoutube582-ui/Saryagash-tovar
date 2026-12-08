@@ -15,7 +15,8 @@
     "db:studio": "prisma studio",
     "admin:create": "tsx scripts/create-admin.ts",
     "postinstall": "prisma generate",
-    "test:e2e": "node tests/e2e/flows.mjs"
+    "test:e2e": "node tests/e2e/flows.mjs",
+    "vercel-build": "prisma generate && prisma migrate deploy && tsx prisma/seed.ts && next build"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
