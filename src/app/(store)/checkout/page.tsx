@@ -10,7 +10,7 @@ export default async function CheckoutPage() {
   return (
     <div className="container-x py-10">
       <h1 className="heading mb-8 text-3xl font-semibold sm:text-4xl">{t.checkout.title}</h1>
-      <CheckoutForm hasWhatsApp={!!s.whatsapp} />
+      <CheckoutForm hasWhatsApp={!!s.whatsapp} hasKaspi={!!s.kaspiPhone} />
     </div>
   );
 }

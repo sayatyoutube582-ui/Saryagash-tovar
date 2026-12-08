@@ -9,7 +9,7 @@ import { useT } from "@/lib/i18n/client";
 import { formatKZT, cn } from "@/lib/format";
 import { normalizePhone } from "@/lib/phone";
 
-export function CheckoutForm({ hasWhatsApp }: { hasWhatsApp: boolean }) {
+export function CheckoutForm({ hasWhatsApp, hasKaspi = false }: { hasWhatsApp: boolean; hasKaspi?: boolean }) {
   const { t } = useT();
   const router = useRouter();
   const { items, ready, clear } = useCart();
@@ -163,7 +163,7 @@ export function CheckoutForm({ hasWhatsApp }: { hasWhatsApp: boolean }) {
           )}
           <div className="flex justify-between border-t border-line pt-3 text-lg font-semibold"><dt>{t.cart.total}</dt><dd>{quote ? formatKZT(quote.total) : "…"}</dd></div>
         </dl>
-        <p className="mt-3 text-xs text-muted">{t.checkout.payment}</p>
+        <p className="mt-3 text-xs text-muted">{hasKaspi ? t.extra.payKaspiNote : t.checkout.payment}</p>
         {formError && <p className="mt-4 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</p>}
         <button type="submit" value="site" disabled={submitting || !quote} className="btn-primary mt-5 w-full py-3.5">
           {submitting && <Loader2 className="h-4 w-4 animate-spin" />}

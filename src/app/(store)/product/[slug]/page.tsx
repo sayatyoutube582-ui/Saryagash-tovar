@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = pick(p, "name", lang);
   const description = pick(p, "short", lang) || undefined;
   const img = p.images[0] ? imageUrl(p.images[0].imageId) : undefined;
-  return { title, description, openGraph: { title, description, images: img ? [img] : undefined, type: "website" } };
+  return { title, description, alternates: { canonical: `/product/${p.slug}` }, openGraph: { title, description, images: img ? [img] : undefined, type: "website" } };
 }
 
 export default async function ProductPage({ params }: Props) {
@@ -38,10 +38,29 @@ export default async function ProductPage({ params }: Props) {
   const description = pick(p, "description", lang);
   const site = process.env.NEXT_PUBLIC_SITE_URL || "";
   const url = `/product/${p.slug}`;
+  const abs = (u: string) => (u.startsWith("http") ? u : `${site}${u}`);
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: card.name,
+    ...(card.short ? { description: card.short } : {}),
+    ...(p.images.length ? { image: p.images.map((i) => abs(imageUrl(i.imageId))) } : {}),
+    ...(p.sku ? { sku: p.sku } : {}),
+    brand: { "@type": "Brand", name: "Ersağ" },
+    offers: {
+      "@type": "Offer",
+      url: abs(url),
+      priceCurrency: "KZT",
+      price: card.price,
+      availability: card.availability === "out" || card.availability === "unavailable" ? "https://schema.org/OutOfStock" : card.availability === "request" ? "https://schema.org/PreOrder" : "https://schema.org/InStock",
+      seller: { "@type": "Organization", name: settings.storeName },
+    },
+  };
   const waText = `${lang === "kk" ? "Сәлеметсіз бе! Осы тауар бойынша сұрағым бар" : "Здравствуйте! У меня вопрос по товару"}: ${card.name} (${formatKZT(card.price)})\n${site}${url}`;
 
   return (
     <div className="container-x py-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <nav className="mb-6 flex flex-wrap items-center gap-1 text-sm text-muted">
         <Link href="/" className="hover:text-ink">{t.nav.home}</Link>
         <ChevronRight className="h-4 w-4" />
@@ -87,6 +106,18 @@ export default async function ProductPage({ params }: Props) {
             <h2 className="heading mb-3 text-xl font-semibold">{t.product.description}</h2>
             <div className="whitespace-pre-line text-sm leading-relaxed text-ink/90">{description || <span className="text-muted">{t.product.descriptionPending}</span>}</div>
           </section>
+        </div>
+      </div>
+
+      {/* Mobile sticky buy bar */}
+      <div className="h-20 lg:hidden" aria-hidden />
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 px-4 py-3 shadow-lift lg:hidden">
+        <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-xs text-muted">{card.name}</p>
+            <Price price={card.price} listPrice={card.listPrice} />
+          </div>
+          <AddToCartButton product={card} className="shrink-0" />
         </div>
       </div>
 

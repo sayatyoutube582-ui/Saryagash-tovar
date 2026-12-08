@@ -1,4 +1,5 @@
 import "server-only";
+import { prisma } from "./db";
 import type { Order, OrderItem } from "@prisma/client";
 import { formatKZT } from "./format";
 import { getDict, type Lang } from "./i18n/dict";
@@ -61,6 +62,13 @@ export async function notifyAdminsNewOrder(order: Order & { items: OrderItem[] }
   const t = getDict("ru");
   const site = process.env.NEXT_PUBLIC_SITE_URL || "";
   const lines = order.items.map((i) => `• ${escapeHtml(i.productName)} × ${i.quantity} = ${formatKZT(i.lineTotal)}`);
+  // Stock after this order was reserved: warn about items at or below their low-stock threshold.
+  const productIds = [...new Set(order.items.map((i) => i.productId).filter((x): x is string => !!x))];
+  const low = productIds.length
+    ? (await prisma.product.findMany({ where: { id: { in: productIds } }, select: { nameRu: true, nameKk: true, stock: true, lowStockThreshold: true, availability: true } }))
+        .filter((p) => p.availability === "AUTO" && p.stock <= p.lowStockThreshold)
+    : [];
+  const lowLines = low.map((p) => `⚠️ Мало на складе: ${escapeHtml(p.nameRu || p.nameKk)} — ${p.stock} шт.`);
   const text = [
     `🛒 <b>Новый заказ №${order.number}</b> (${t.source[order.source]})`,
     `👤 ${escapeHtml(order.customerName)}, ${escapeHtml(order.customerPhone)}`,
@@ -68,6 +76,7 @@ export async function notifyAdminsNewOrder(order: Order & { items: OrderItem[] }
     ...lines,
     `💰 <b>Итого: ${formatKZT(order.total)}</b>`,
     order.customerNote ? `📝 ${escapeHtml(order.customerNote)}` : "",
+    ...lowLines,
     site ? `${site}/admin/orders/${order.id}` : "",
   ]
     .filter(Boolean)
