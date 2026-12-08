@@ -1,0 +1,326 @@
+// SAYAT ERSAG BUSINESS — database schema
+// Money is stored as integer tenge (KZT has no commonly used fractional unit in retail).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ───────────────────────── Auth ─────────────────────────
+
+enum AdminRole {
+  OWNER
+  MANAGER
+}
+
+model AdminUser {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  name           String
+  passwordHash   String
+  role           AdminRole @default(OWNER)
+  isActive       Boolean   @default(true)
+  // Incremented on password change / forced logout to invalidate existing sessions.
+  sessionVersion Int       @default(0)
+  lastLoginAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model LoginAttempt {
+  id        String   @id @default(cuid())
+  key       String // e.g. "email:<email>" or "ip:<ip>"
+  success   Boolean
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
+}
+
+// ───────────────────────── Catalog ─────────────────────────
+
+model Category {
+  id            String     @id @default(cuid())
+  slug          String     @unique
+  nameKk        String
+  nameRu        String
+  descriptionKk String?
+  descriptionRu String?
+  sortOrder     Int        @default(0)
+  isActive      Boolean    @default(true)
+  products      Product[]
+  discounts     Discount[]
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+}
+
+enum Availability {
+  AUTO // derived from stock
+  IN_STOCK // force "in stock"
+  ON_REQUEST // available to order, ships later
+  UNAVAILABLE // hidden from purchase
+}
+
+model Product {
+  id                String         @id @default(cuid())
+  slug              String         @unique
+  sku               String?        @unique
+  nameKk            String
+  nameRu            String
+  shortKk           String?
+  shortRu           String?
+  descriptionKk     String?
+  descriptionRu     String?
+  volume            String? // e.g. "500 ml" — free text as supplied by distributor
+  price             Int // retail price, KZT
+  cost              Int            @default(0) // purchase cost, KZT
+  stock             Int            @default(0)
+  lowStockThreshold Int            @default(3)
+  availability      Availability   @default(AUTO)
+  isActive          Boolean        @default(true) // published on storefront
+  featured          Boolean        @default(false)
+  categoryId        String?
+  category          Category?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  images            ProductImage[]
+  orderItems        OrderItem[]
+  discounts         Discount[]
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  @@index([categoryId])
+  @@index([isActive, featured])
+}
+
+// Images are stored in Postgres so the app runs on any host (incl. serverless) without extra storage services.
+model StoredImage {
+  id        String         @id @default(cuid())
+  mime      String
+  size      Int
+  data      Bytes
+  createdAt DateTime       @default(now())
+  products  ProductImage[]
+  banners   Banner[]
+}
+
+model ProductImage {
+  id        String      @id @default(cuid())
+  productId String
+  product   Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  imageId   String
+  image     StoredImage @relation(fields: [imageId], references: [id], onDelete: Cascade)
+  alt       String?
+  sortOrder Int         @default(0)
+
+  @@index([productId])
+}
+
+// ───────────────────────── Customers & Orders ─────────────────────────
+
+model Customer {
+  id               String    @id @default(cuid())
+  name             String
+  phone            String    @unique // normalized, e.g. +77011234567
+  address          String?
+  notes            String? // internal only
+  marketingConsent Boolean   @default(false)
+  consentAt        DateTime?
+  telegramChatId   String?
+  orders           Order[]
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([name])
+}
+
+enum OrderStatus {
+  NEW
+  CONFIRMED
+  PREPARING
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  UNPAID
+  PARTIAL
+  PAID
+  REFUNDED
+}
+
+enum OrderSource {
+  WEBSITE
+  WHATSAPP
+  TELEGRAM
+  MANUAL
+}
+
+enum DeliveryMethod {
+  PICKUP
+  DELIVERY
+}
+
+model Order {
+  id              String             @id @default(cuid())
+  number          Int                @unique @default(autoincrement())
+  publicToken     String             @unique @default(cuid()) // used for customer-facing order page
+  customerId      String?
+  customer        Customer?          @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  customerName    String // snapshot at order time
+  customerPhone   String
+  status          OrderStatus        @default(NEW)
+  paymentStatus   PaymentStatus      @default(UNPAID)
+  paymentMethod   String?
+  amountPaid      Int                @default(0)
+  source          OrderSource        @default(WEBSITE)
+  deliveryMethod  DeliveryMethod     @default(DELIVERY)
+  deliveryAddress String?
+  deliveryFee     Int                @default(0)
+  subtotal        Int                @default(0)
+  discountTotal   Int                @default(0) // item discounts + extraDiscount
+  extraDiscount   Int                @default(0) // manual order-level discount by admin
+  total           Int                @default(0)
+  costTotal       Int                @default(0) // cost of goods sold snapshot
+  discountCode    String?
+  customerNote    String?
+  internalNote    String?
+  telegramChatId  String?
+  deliveredAt     DateTime? // revenue recognition date
+  paidAt          DateTime? // cash receipt date
+  items           OrderItem[]
+  events          OrderStatusEvent[]
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([customerId])
+}
+
+model OrderItem {
+  id          String   @id @default(cuid())
+  orderId     String
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   String?
+  product     Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productName String // snapshot
+  unitPrice   Int // price actually charged per unit (after item-level discount)
+  listPrice   Int // regular price at order time
+  unitCost    Int
+  quantity    Int
+  lineTotal   Int
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model OrderStatusEvent {
+  id        String       @id @default(cuid())
+  orderId   String
+  order     Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status    OrderStatus?
+  message   String
+  actor     String? // admin email, "customer", "telegram"
+  createdAt DateTime     @default(now())
+
+  @@index([orderId])
+}
+
+// ───────────────────────── Finance ─────────────────────────
+
+enum ExpenseCategory {
+  PRODUCT_PURCHASE // inventory purchases (cash) — NOT added to P&L expenses; COGS is used instead
+  DELIVERY
+  ADVERTISING
+  OTHER
+}
+
+model Expense {
+  id          String          @id @default(cuid())
+  date        DateTime
+  category    ExpenseCategory
+  amount      Int
+  description String?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([date])
+}
+
+// ───────────────────────── Marketing & content ─────────────────────────
+
+enum DiscountType {
+  PERCENT
+  FIXED // fixed KZT off per unit
+}
+
+model Discount {
+  id         String       @id @default(cuid())
+  name       String
+  code       String?      @unique // null = automatic sale price; otherwise promo code entered at checkout
+  type       DiscountType
+  value      Int
+  productId  String?
+  product    Product?     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  categoryId String?
+  category   Category?    @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  startsAt   DateTime?
+  endsAt     DateTime?
+  isActive   Boolean      @default(true)
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+}
+
+model Banner {
+  id         String       @id @default(cuid())
+  titleKk    String
+  titleRu    String
+  subtitleKk String?
+  subtitleRu String?
+  link       String?
+  imageId    String?
+  image      StoredImage? @relation(fields: [imageId], references: [id], onDelete: SetNull)
+  isActive   Boolean      @default(true)
+  sortOrder  Int          @default(0)
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+}
+
+// Only genuine reviews supplied by the distributor (with customer permission).
+model Review {
+  id          String   @id @default(cuid())
+  authorName  String
+  text        String
+  rating      Int?
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+}
+
+model Faq {
+  id         String  @id @default(cuid())
+  questionKk String
+  questionRu String
+  answerKk   String
+  answerRu   String
+  sortOrder  Int     @default(0)
+  isActive   Boolean @default(true)
+}
+
+// Key/value store for business settings (contacts, delivery info, etc.)
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+// ───────────────────────── Telegram ─────────────────────────
+
+model TelegramChat {
+  chatId    String   @id
+  username  String?
+  lang      String   @default("kk")
+  state     Json? // conversation state for order submission
+  updatedAt DateTime @updatedAt
+}
