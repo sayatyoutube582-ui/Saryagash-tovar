@@ -31,7 +31,6 @@ const T = {
     done: "Рахмет! Тапсырысыңыз қабылданды. Нөмірі: №", cancelled: "Болдырылмады.", badQty: "Санды дұрыс жазыңыз.", badPhone: "Телефон нөмірі дұрыс емес. Мысалы: +7 701 123 45 67",
     unavailable: "Кешіріңіз, бұл тауар қазір қолжетімсіз.", stock: "Кешіріңіз, қоймада жеткілікті тауар жоқ.", help: "Командалар:\n/catalog — каталог\n/search — іздеу\n/cancel — болдырмау\n/lang — тіл",
     total: "Барлығы", deliveryNote: "Жеткізу құны менеджермен нақтыланады.",
-    payHow: "Қалай төлейсіз?", payKaspi: "💳 Kaspi аударым", payCash: "💵 Алған кезде төлеймін",
     kaspiInfo: (amount: string, phone: string, name: string) =>
       `💳 <b>Kaspi арқылы төлеу</b>\n\nСомасы: <b>${amount}</b>\nKaspi нөмірі: <code>${phone}</code>${name ? "\nАлушы: " + name : ""}\n\nАударым жасаған соң <b>чектің скриншотын немесе PDF файлын</b> осы чатқа жіберіңіз. Чек келгенде тапсырыс тіркеледі.`,
     needReceipt: "Чектің суретін (скриншот) немесе PDF файлын жіберіңіз. Болдырмау үшін: /cancel",
@@ -47,7 +46,6 @@ const T = {
     done: "Спасибо! Ваш заказ принят. Номер: №", cancelled: "Отменено.", badQty: "Введите корректное число.", badPhone: "Неверный номер. Например: +7 701 123 45 67",
     unavailable: "Извините, этот товар сейчас недоступен.", stock: "Извините, на складе недостаточно товара.", help: "Команды:\n/catalog — каталог\n/search — поиск\n/cancel — отмена\n/lang — язык",
     total: "Итого", deliveryNote: "Стоимость доставки уточнит менеджер.",
-    payHow: "Как будете оплачивать?", payKaspi: "💳 Перевод Kaspi", payCash: "💵 Оплачу при получении",
     kaspiInfo: (amount: string, phone: string, name: string) =>
       `💳 <b>Оплата через Kaspi</b>\n\nСумма: <b>${amount}</b>\nНомер Kaspi: <code>${phone}</code>${name ? "\nПолучатель: " + name : ""}\n\nПосле перевода отправьте в этот чат <b>скриншот чека или PDF</b>. Заказ будет оформлен, когда придёт чек.`,
     needReceipt: "Отправьте фото (скриншот) чека или PDF. Для отмены: /cancel",
@@ -158,7 +156,6 @@ async function orderStep(chatId: string, lang: Lang, st: OrderState, msg: TgMess
     if (!fileId) return sendMessage(chatId, s.needReceipt);
     return finishOrder(chatId, lang, st, { paymentMethod: "KASPI", receiptMessageId: msg.message_id });
   }
-  if (st.step === "pay") return askPay(chatId, lang);
   return sendMessage(chatId, s.help);
 }
 
@@ -173,11 +170,6 @@ async function quoteAmount(st: OrderState) {
     fee = freeFrom > 0 && goods >= freeFrom ? 0 : intSetting(settings.deliveryFee);
   }
   return { total: goods + fee, kaspiPhone: settings.kaspiPhone.trim(), kaspiName: settings.kaspiName.trim() };
-}
-
-function askPay(chatId: string, lang: Lang) {
-  const s = T[lang];
-  return sendMessage(chatId, s.payHow, { reply_markup: { inline_keyboard: [[{ text: s.payKaspi, callback_data: "pay:KASPI" }], [{ text: s.payCash, callback_data: "pay:CASH" }]] } });
 }
 
 function askMethod(chatId: string, lang: Lang) {
@@ -387,20 +379,19 @@ async function handleCallback(cb: TgCallback) {
       const q = await quoteAmount(state);
       if (!q) return sendMessage(chatId, T[lang].unavailable);
       if (!q.kaspiPhone) return finishOrder(chatId, lang, state);
-      await setState(chatId, { ...state, step: "pay" });
-      return askPay(chatId, lang);
+      // Kaspi prepayment is the only option: the order is saved once the receipt arrives.
+      await setState(chatId, { ...state, step: "receipt", amount: q.total });
+      return sendMessage(chatId, T[lang].kaspiInfo(formatKZT(q.total), escapeHtml(q.kaspiPhone), escapeHtml(q.kaspiName)));
     }
     await clearState(chatId);
     return sendMessage(chatId, T[lang].cancelled, { reply_markup: mainMenu(lang) });
   }
   if (kind === "pay" && state?.step === "pay") {
-    if (value === "CASH") return finishOrder(chatId, lang, state, { paymentMethod: "CASH" });
-    if (value === "KASPI") {
-      const q = await quoteAmount(state);
-      if (!q || !q.kaspiPhone) return finishOrder(chatId, lang, state);
-      await setState(chatId, { ...state, step: "receipt", amount: q.total });
-      return sendMessage(chatId, T[lang].kaspiInfo(formatKZT(q.total), escapeHtml(q.kaspiPhone), escapeHtml(q.kaspiName)));
-    }
+    // Buttons from an older bot version: both lead to Kaspi prepayment.
+    const q = await quoteAmount(state);
+    if (!q || !q.kaspiPhone) return finishOrder(chatId, lang, state);
+    await setState(chatId, { ...state, step: "receipt", amount: q.total });
+    return sendMessage(chatId, T[lang].kaspiInfo(formatKZT(q.total), escapeHtml(q.kaspiPhone), escapeHtml(q.kaspiName)));
   }
 }
 
