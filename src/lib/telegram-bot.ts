@@ -1,21 +1,22 @@
 import "server-only";
 import { Prisma, type OrderStatus } from "@prisma/client";
 import { prisma } from "./db";
-import { tgCall, sendMessage, escapeHtml, isAdminChat, notifyAdminsNewOrder, notifyCustomerStatus } from "./telegram";
+import { tgCall, sendMessage, escapeHtml, isAdminChat, notifyAdminsNewOrder, notifyCustomerStatus, adminChatIds } from "./telegram";
 import { availabilityOf, bestPrice, canPurchase, maxQty } from "./pricing";
 import { liveAutoDiscounts } from "./catalog";
 import { createOrder, updateOrderStatus, OrderError } from "./orders";
 import { financeReport, periodStart } from "./finance";
 import { normalizePhone } from "./phone";
 import { formatKZT } from "./format";
+import { getSettings, intSetting } from "./settings";
 import { getDict, type Lang } from "./i18n/dict";
 
 type TgUser = { id: number; username?: string; first_name?: string; language_code?: string };
-type TgMessage = { message_id: number; chat: { id: number; type: string }; from?: TgUser; text?: string; contact?: { phone_number: string; first_name?: string } };
+type TgMessage = { message_id: number; chat: { id: number; type: string }; from?: TgUser; text?: string; contact?: { phone_number: string; first_name?: string }; photo?: { file_id: string }[]; document?: { file_id: string; mime_type?: string } };
 type TgCallback = { id: string; from: TgUser; message?: TgMessage; data?: string };
 export type TgUpdate = { update_id: number; message?: TgMessage; callback_query?: TgCallback };
 
-type OrderState = { step: "qty" | "phone" | "name" | "method" | "address" | "confirm"; productId: string; qty?: number; phone?: string; name?: string; method?: "PICKUP" | "DELIVERY"; address?: string };
+type OrderState = { step: "qty" | "phone" | "name" | "method" | "address" | "confirm" | "pay" | "receipt"; productId: string; qty?: number; phone?: string; name?: string; method?: "PICKUP" | "DELIVERY"; address?: string; amount?: number };
 
 const site = () => process.env.NEXT_PUBLIC_SITE_URL || "";
 
@@ -30,6 +31,11 @@ const T = {
     done: "Рахмет! Тапсырысыңыз қабылданды. Нөмірі: №", cancelled: "Болдырылмады.", badQty: "Санды дұрыс жазыңыз.", badPhone: "Телефон нөмірі дұрыс емес. Мысалы: +7 701 123 45 67",
     unavailable: "Кешіріңіз, бұл тауар қазір қолжетімсіз.", stock: "Кешіріңіз, қоймада жеткілікті тауар жоқ.", help: "Командалар:\n/catalog — каталог\n/search — іздеу\n/cancel — болдырмау\n/lang — тіл",
     total: "Барлығы", deliveryNote: "Жеткізу құны менеджермен нақтыланады.",
+    payHow: "Қалай төлейсіз?", payKaspi: "💳 Kaspi аударым", payCash: "💵 Алған кезде төлеймін",
+    kaspiInfo: (amount: string, phone: string, name: string) =>
+      `💳 <b>Kaspi арқылы төлеу</b>\n\nСомасы: <b>${amount}</b>\nKaspi нөмірі: <code>${phone}</code>${name ? "\nАлушы: " + name : ""}\n\nАударым жасаған соң <b>чектің скриншотын немесе PDF файлын</b> осы чатқа жіберіңіз. Чек келгенде тапсырыс тіркеледі.`,
+    needReceipt: "Чектің суретін (скриншот) немесе PDF файлын жіберіңіз. Болдырмау үшін: /cancel",
+    kaspiDone: "Рахмет! Чек қабылданды, тапсырыс тіркелді. Нөмірі: №", kaspiCheck: "Төлемді тексеріп, жақын арада хабарласамыз.",
   },
   ru: {
     welcome: "Здравствуйте! 🌿 SAYAT ERSAG BUSINESS — независимый дистрибьютор Ersağ в Сарыагаше.\n\nВоспользуйтесь меню ниже:",
@@ -41,6 +47,11 @@ const T = {
     done: "Спасибо! Ваш заказ принят. Номер: №", cancelled: "Отменено.", badQty: "Введите корректное число.", badPhone: "Неверный номер. Например: +7 701 123 45 67",
     unavailable: "Извините, этот товар сейчас недоступен.", stock: "Извините, на складе недостаточно товара.", help: "Команды:\n/catalog — каталог\n/search — поиск\n/cancel — отмена\n/lang — язык",
     total: "Итого", deliveryNote: "Стоимость доставки уточнит менеджер.",
+    payHow: "Как будете оплачивать?", payKaspi: "💳 Перевод Kaspi", payCash: "💵 Оплачу при получении",
+    kaspiInfo: (amount: string, phone: string, name: string) =>
+      `💳 <b>Оплата через Kaspi</b>\n\nСумма: <b>${amount}</b>\nНомер Kaspi: <code>${phone}</code>${name ? "\nПолучатель: " + name : ""}\n\nПосле перевода отправьте в этот чат <b>скриншот чека или PDF</b>. Заказ будет оформлен, когда придёт чек.`,
+    needReceipt: "Отправьте фото (скриншот) чека или PDF. Для отмены: /cancel",
+    kaspiDone: "Спасибо! Чек получен, заказ оформлен. Номер: №", kaspiCheck: "Мы проверим оплату и скоро свяжемся с вами.",
   },
 };
 
@@ -142,7 +153,31 @@ async function orderStep(chatId: string, lang: Lang, st: OrderState, msg: TgMess
     await setState(chatId, next);
     return askConfirm(chatId, lang, next);
   }
+  if (st.step === "receipt") {
+    const fileId = msg.photo?.length ? msg.photo[msg.photo.length - 1].file_id : msg.document && /^(image\/|application\/pdf)/.test(msg.document.mime_type || "") ? msg.document.file_id : null;
+    if (!fileId) return sendMessage(chatId, s.needReceipt);
+    return finishOrder(chatId, lang, st, { paymentMethod: "KASPI", receiptMessageId: msg.message_id });
+  }
+  if (st.step === "pay") return askPay(chatId, lang);
   return sendMessage(chatId, s.help);
+}
+
+/** Order total exactly as createOrder will compute it (goods after auto discounts + delivery fee). */
+async function quoteAmount(st: OrderState) {
+  const [p, discounts, settings] = await Promise.all([prisma.product.findUnique({ where: { id: st.productId } }), liveAutoDiscounts(), getSettings()]);
+  if (!p) return null;
+  const goods = bestPrice(p, discounts).price * (st.qty ?? 1);
+  let fee = 0;
+  if (st.method === "DELIVERY") {
+    const freeFrom = intSetting(settings.freeDeliveryFrom);
+    fee = freeFrom > 0 && goods >= freeFrom ? 0 : intSetting(settings.deliveryFee);
+  }
+  return { total: goods + fee, kaspiPhone: settings.kaspiPhone.trim(), kaspiName: settings.kaspiName.trim() };
+}
+
+function askPay(chatId: string, lang: Lang) {
+  const s = T[lang];
+  return sendMessage(chatId, s.payHow, { reply_markup: { inline_keyboard: [[{ text: s.payKaspi, callback_data: "pay:KASPI" }], [{ text: s.payCash, callback_data: "pay:CASH" }]] } });
 }
 
 function askMethod(chatId: string, lang: Lang) {
@@ -167,9 +202,10 @@ async function askConfirm(chatId: string, lang: Lang, st: OrderState) {
   return sendMessage(chatId, text, { reply_markup: { inline_keyboard: [[{ text: s.yes, callback_data: "c:yes" }, { text: s.no, callback_data: "c:no" }]] } });
 }
 
-async function finishOrder(chatId: string, lang: Lang, st: OrderState) {
+async function finishOrder(chatId: string, lang: Lang, st: OrderState, pay: { paymentMethod?: string; receiptMessageId?: number } = {}) {
   const s = T[lang];
   try {
+    const kaspi = pay.paymentMethod === "KASPI";
     const order = await createOrder({
       customer: { name: st.name!, phone: st.phone!, address: st.address ?? null },
       items: [{ productId: st.productId, quantity: st.qty ?? 1 }],
@@ -177,12 +213,21 @@ async function finishOrder(chatId: string, lang: Lang, st: OrderState) {
       deliveryAddress: st.address ?? null,
       source: "TELEGRAM",
       telegramChatId: chatId,
+      paymentMethod: pay.paymentMethod ?? null,
+      internalNote: kaspi ? "Kaspi чек отправлен в Telegram — проверьте поступление перед подтверждением." : null,
       actor: "telegram",
       admin: false,
     });
     await clearState(chatId);
-    await sendMessage(chatId, `${s.done}${order.number}\n${s.total}: ${formatKZT(order.total)}`, { reply_markup: mainMenu(lang) });
+    const head = kaspi ? `${s.kaspiDone}${order.number}\n${s.total}: ${formatKZT(order.total)}\n${s.kaspiCheck}` : `${s.done}${order.number}\n${s.total}: ${formatKZT(order.total)}`;
+    await sendMessage(chatId, head, { reply_markup: mainMenu(lang) });
     await notifyAdminsNewOrder(order);
+    if (kaspi && pay.receiptMessageId) {
+      const note = `💳 Kaspi чек — заказ №${order.number}, сумма ${formatKZT(order.total)}${st.amount && st.amount !== order.total ? ` (клиенту показано ${formatKZT(st.amount)})` : ""}. Проверьте поступление в Kaspi.`;
+      for (const id of adminChatIds()) {
+        await tgCall("copyMessage", { chat_id: id, from_chat_id: chatId, message_id: pay.receiptMessageId, caption: note });
+      }
+    }
   } catch (e) {
     await clearState(chatId);
     const msg = e instanceof OrderError && e.code === "STOCK" ? s.stock : s.unavailable;
@@ -338,9 +383,24 @@ async function handleCallback(cb: TgCallback) {
     return askConfirm(chatId, lang, next);
   }
   if (kind === "c" && state?.step === "confirm") {
-    if (value === "yes") return finishOrder(chatId, lang, state);
+    if (value === "yes") {
+      const q = await quoteAmount(state);
+      if (!q) return sendMessage(chatId, T[lang].unavailable);
+      if (!q.kaspiPhone) return finishOrder(chatId, lang, state);
+      await setState(chatId, { ...state, step: "pay" });
+      return askPay(chatId, lang);
+    }
     await clearState(chatId);
     return sendMessage(chatId, T[lang].cancelled, { reply_markup: mainMenu(lang) });
+  }
+  if (kind === "pay" && state?.step === "pay") {
+    if (value === "CASH") return finishOrder(chatId, lang, state, { paymentMethod: "CASH" });
+    if (value === "KASPI") {
+      const q = await quoteAmount(state);
+      if (!q || !q.kaspiPhone) return finishOrder(chatId, lang, state);
+      await setState(chatId, { ...state, step: "receipt", amount: q.total });
+      return sendMessage(chatId, T[lang].kaspiInfo(formatKZT(q.total), escapeHtml(q.kaspiPhone), escapeHtml(q.kaspiName)));
+    }
   }
 }
 

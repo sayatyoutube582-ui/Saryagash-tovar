@@ -147,6 +147,7 @@ export type CreateOrderInput = {
   deliveryAddress?: string | null;
   customerNote?: string | null;
   internalNote?: string | null;
+  paymentMethod?: string | null;
   promoCode?: string | null;
   source: OrderSource;
   telegramChatId?: string | null;
@@ -238,6 +239,7 @@ export async function createOrder(input: CreateOrderInput) {
         discountCode: input.promoCode?.trim().toUpperCase() || null,
         customerNote: input.customerNote || null,
         internalNote: input.internalNote || null,
+        paymentMethod: input.paymentMethod || null,
         telegramChatId: input.telegramChatId || null,
         deliveredAt: status === "DELIVERED" ? new Date() : null,
         items: { create: lines },

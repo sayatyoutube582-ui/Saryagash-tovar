@@ -36,6 +36,8 @@ export default async function SettingsPage() {
               {input("whatsapp", "WhatsApp", { hint: ru ? "Номер в международном формате, напр. 77011234567" : "Халықаралық форматтағы нөмір, мыс. 77011234567", placeholder: "77XXXXXXXXX" })}
               {input("telegramUsername", "Telegram username", { placeholder: "@username" })}
               {input("instagram", "Instagram", { placeholder: "@username" })}
+              {input("kaspiPhone", ru ? "Kaspi: номер для перевода" : "Kaspi: аударым нөмірі", { type: "tel", placeholder: "8 7XX XXX XX XX", hint: ru ? "Показывается в Telegram-боте при оплате через Kaspi. Пусто — оплата Kaspi в боте выключена." : "Telegram ботта Kaspi арқылы төлегенде көрсетіледі. Бос болса — боттағы Kaspi төлемі өшірулі." })}
+              {input("kaspiName", ru ? "Kaspi: имя получателя" : "Kaspi: алушының аты", { placeholder: ru ? "напр. Саят Е." : "мыс. Саят Е." })}
               {input("addressKk", `${t.pages.address} (KZ)`)}
               {input("addressRu", `${t.pages.address} (RU)`)}
               {input("workingHoursKk", `${t.pages.workingHours} (KZ)`)}

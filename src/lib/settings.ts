@@ -8,6 +8,8 @@ export const SETTING_DEFAULTS = {
   whatsapp: "",
   telegramUsername: "",
   instagram: "",
+  kaspiPhone: "",
+  kaspiName: "",
   addressKk: "Сарыағаш қ., Түркістан облысы",
   addressRu: "г. Сарыагаш, Туркестанская область",
   workingHoursKk: "",
