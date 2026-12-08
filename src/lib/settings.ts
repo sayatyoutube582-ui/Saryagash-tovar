@@ -3,7 +3,7 @@ import { prisma } from "./db";
 
 /** All editable business settings with safe defaults (no invented contact data). */
 export const SETTING_DEFAULTS = {
-  storeName: "SAYAT ERSAG BUSINESS",
+  storeName: "Moldir Tovar",
   phone: "",
   whatsapp: "",
   telegramUsername: "",

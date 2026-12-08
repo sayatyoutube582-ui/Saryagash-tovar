@@ -1,4 +1,4 @@
-# SAYAT ERSAG BUSINESS
+# Moldir Tovar
 
 Online store and back-office for an **independent Ersağ distributor in Saryagash, Kazakhstan**.
 It is not an official Ersağ company platform and does not claim any affiliation, authorization or partnership.

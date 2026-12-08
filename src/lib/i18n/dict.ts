@@ -3,7 +3,7 @@ export type Lang = (typeof LANGS)[number];
 export const DEFAULT_LANG: Lang = "kk";
 
 const kk = {
-  brand: "SAYAT ERSAG BUSINESS",
+  brand: "Moldir Tovar",
   disclaimer:
     "Тәуелсіз Ersağ дистрибьюторы (Сарыағаш). Бұл Ersağ компаниясының ресми сайты емес.",
   nav: {
@@ -517,7 +517,7 @@ export type Dict = typeof kk;
 type DeepString<T> = { [K in keyof T]: T[K] extends string ? string : DeepString<T[K]> };
 
 const ru: DeepString<Dict> = {
-  brand: "SAYAT ERSAG BUSINESS",
+  brand: "Moldir Tovar",
   disclaimer:
     "Независимый дистрибьютор Ersağ (Сарыагаш). Это не официальный сайт компании Ersağ.",
   nav: {

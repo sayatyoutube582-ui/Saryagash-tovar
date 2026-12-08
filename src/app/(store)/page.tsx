@@ -59,7 +59,7 @@ export default async function HomePage() {
                     <div className="flex h-24 w-24 items-center justify-center rounded-full bg-sage-100 text-sage-600">
                       <CategoryIcon slug="household" className="h-11 w-11" />
                     </div>
-                    <p className="heading text-2xl">SAYAT ERSAG</p>
+                    <p className="heading text-2xl">Moldir Tovar</p>
                     <p className="text-sm text-muted">{t.home.why3Text}</p>
                   </div>
                 )}

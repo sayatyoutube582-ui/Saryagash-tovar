@@ -21,7 +21,7 @@ export async function sendTest(): Promise<ActionState> {
   await requireAdmin();
   const ids = adminChatIds();
   if (!telegramConfigured() || !ids.length) return { error: "TELEGRAM_BOT_TOKEN / TELEGRAM_ADMIN_CHAT_IDS not set" };
-  const results = await Promise.all(ids.map((id) => sendMessage(id, "✅ SAYAT ERSAG BUSINESS: test notification")));
+  const results = await Promise.all(ids.map((id) => sendMessage(id, "✅ Moldir Tovar: test notification")));
   const failed = results.filter((r) => !r.ok);
   return failed.length ? { error: failed.map((f) => f.reason).join("; ") } : { ok: true, message: `Sent to ${ids.length} chat(s)` };
 }

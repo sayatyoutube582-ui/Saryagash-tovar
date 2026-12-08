@@ -9,7 +9,7 @@ const heading = Lora({ variable: "--font-heading", subsets: ["latin", "cyrillic"
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
-  title: { default: "SAYAT ERSAG BUSINESS — Сарыағаш", template: "%s · SAYAT ERSAG BUSINESS" },
+  title: { default: "Moldir Tovar — Сарыағаш", template: "%s · Moldir Tovar" },
   description:
     "Ersağ тұрмыстық және күтім өнімдері — Сарыағаш бойынша тапсырыс пен жеткізу. Тәуелсіз дистрибьютор. / Продукция Ersağ в Сарыагаше. Независимый дистрибьютор.",
 };
