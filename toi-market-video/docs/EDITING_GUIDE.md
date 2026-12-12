@@ -13,7 +13,8 @@ How to finish, change and re-render the TOI MARKET commercial.
 | `output/SCENE_TIMINGS.md` | Scene table, SFX cue list, music map. |
 | `output/VOICEOVER_CUES.srt` | Narration windows as subtitles: import into Premiere / Resolve / CapCut as a guide track. |
 | `output/TIMING_MARKERS.csv` | Scene, voice-over and SFX markers (seconds + timecode). |
-| `public/audio/background_music.wav` | Original procedural music bed (120 BPM, D minor pentatonic, dombra-style plucks). A placeholder you can keep or replace with licensed music. |
+| `public/audio/music_track.opus` | The music used in the current mix (supplied track). It starts at 5.0 s of the track so its big entrance lands on the 6 s solution hit. Set in `audio.config.json` → `music.startSeconds`. |
+| `public/audio/background_music.wav` | Original generated music bed (120 BPM, D minor pentatonic, dombra-style plucks): fallback. To use it again set `music.file` to it and `startSeconds` to 0. |
 | `public/audio/sound_effects.wav` | All SFX on one track, timed to the picture. |
 | `public/brand/toi-market-logo.svg` | Editable temporary vector logo (emblem + wordmark). |
 
@@ -39,6 +40,8 @@ Adjust levels in `audio.config.json`:
 |---|---|---|
 | `voiceover.volumeDb` | 0 | Narration gain |
 | `voiceover.offsetSeconds` | 0 | Shift the whole narration later (e.g. 0.2) |
+| `music.file` / `music.startSeconds` | music_track.opus / 5.0 | Which music and where in it the video starts |
+| `music.fadeInSeconds` / `fadeOutSeconds` | 0.8 / 2.5 | Music fades |
 | `music.volumeDb` | −15 | Music level when narration is present |
 | `music.volumeDbWithoutVoiceover` | −9 | Music level when there is no narration |
 | `sfx.volumeDb` | −10 | Sound-effects level |

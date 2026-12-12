@@ -6,7 +6,11 @@
     "offsetSeconds": 0.0
   },
   "music": {
-    "file": "public/audio/background_music.wav",
+    "_comment": "file = the music bed. startSeconds = where in the track the video starts. Generated fallback: public/audio/background_music.wav",
+    "file": "public/audio/music_track.opus",
+    "startSeconds": 5.0,
+    "fadeInSeconds": 0.8,
+    "fadeOutSeconds": 2.5,
     "volumeDb": -15,
     "volumeDbWithoutVoiceover": -9
   },

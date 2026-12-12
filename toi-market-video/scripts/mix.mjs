@@ -24,7 +24,12 @@ const m = cfg.master;
 const inputs = ['-i', video, '-i', r(cfg.music.file), '-i', r(cfg.sfx.file)];
 let fc = '';
 const musicDb = hasVO ? cfg.music.volumeDb : cfg.music.volumeDbWithoutVoiceover;
-fc += `[1:a]aresample=${m.sampleRate},volume=${musicDb}dB[mus];`;
+const mu = cfg.music;
+const mStart = mu.startSeconds ?? 0;
+const fin = mu.fadeInSeconds ?? 0;
+const fout = mu.fadeOutSeconds ?? 0;
+fc += `[1:a]atrim=start=${mStart},asetpts=PTS-STARTPTS,aresample=${m.sampleRate},aformat=channel_layouts=stereo,atrim=0:${D}` +
+  (fin ? `,afade=t=in:st=0:d=${fin}` : '') + (fout ? `,afade=t=out:st=${D - fout}:d=${fout}` : '') + `,volume=${musicDb}dB[mus];`;
 fc += `[2:a]aresample=${m.sampleRate},volume=${cfg.sfx.volumeDb}dB[sfx];`;
 if (hasVO) {
   inputs.push('-i', voPath);
