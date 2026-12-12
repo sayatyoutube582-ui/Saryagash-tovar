@@ -91,5 +91,5 @@ run(['-i', video, '-i', mixWav, '-map', '0:v', '-map', '1:a', '-vf', filters.joi
 
 // ---------- stems for the editor
 fs.copyFileSync(mixWav, r(ad.mixWav));
-console.log(`Voice-over: ${hasVO ? 'included (' + cfg.voiceover.file + ')' : 'NOT FOUND - rendered music + SFX only; add public/audio/voiceover.wav and run npm run mix'}`);
+console.log(`Voice-over: ${hasVO ? 'included (' + cfg.voiceover.file + ')' : 'NOT FOUND - rendered music + SFX only; add ' + cfg.voiceover.file + ' and run npm run ' + (AD_KEY === 'pro' ? 'pro:mix' : 'mix') + ''}`);
 console.log('Wrote', path.relative(root, finalPath), 'and', path.relative(root, previewPath));
