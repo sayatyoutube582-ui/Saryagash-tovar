@@ -3,7 +3,15 @@
   "voiceover": {
     "file": "public/audio/voiceover.wav",
     "volumeDb": 0,
-    "offsetSeconds": 0.0
+    "offsetSeconds": 0.0,
+    "splitAt": [
+      5.35,
+      10.3,
+      15.95,
+      21.89,
+      27.15
+    ],
+    "_splitAt": "Where npm run vo cuts public/audio/vo/full.* into s1..s6 (seconds in that file). Remove to auto-detect the longest pauses."
   },
   "music": {
     "_comment": "file = the music bed (generated original). startSeconds = where in the track the video starts.",

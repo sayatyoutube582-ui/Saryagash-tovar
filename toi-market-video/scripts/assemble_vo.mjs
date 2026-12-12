@@ -23,11 +23,12 @@ if (full) {
   const total = dur(full);
   const gaps = starts.map((st, i) => ({st, en: ends[i] ?? total})).filter((g) => g.st > 0.3 && g.en < total - 0.1);
   const need = tl.scenes.length - 1;
-  if (gaps.length < need) {
+  if (gaps.length < need && !JSON.parse(fs.readFileSync(path.join(root, 'audio.config.json'), 'utf8')).voiceover?.splitAt) {
     console.error(`full файлында ${need} үзіліс табылмады (${gaps.length} табылды). Сөйлемдер арасына "..." қойып, қайта жасаңыз немесе s1…s6 етіп бөлек жасаңыз.`);
     process.exit(1);
   }
-  const cuts = gaps.sort((a, b) => b.en - b.st - (a.en - a.st)).slice(0, need).sort((a, b) => a.st - b.st);
+  const manual = JSON.parse(fs.readFileSync(path.join(root, 'audio.config.json'), 'utf8')).voiceover?.splitAt;
+  const cuts = manual?.length === need ? manual.map((t) => ({st: t, en: t})) : gaps.sort((a, b) => b.en - b.st - (a.en - a.st)).slice(0, need).sort((a, b) => a.st - b.st);
   const bounds = [0, ...cuts.map((g) => (g.st + g.en) / 2), total];
   for (let i = 0; i < tl.scenes.length; i++) {
     execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', full, '-ss', String(bounds[i]), '-to', String(bounds[i + 1]), path.join(dir, `s${i + 1}.wav`)]);
