@@ -1,0 +1,34 @@
+{
+  "_comment": "Final audio mix settings. Edit and run `npm run mix` (no re-render needed). Volumes in dB.",
+  "voiceover": {
+    "file": "public/audio/voiceover.wav",
+    "volumeDb": 0,
+    "offsetSeconds": 0.0
+  },
+  "music": {
+    "file": "public/audio/background_music.wav",
+    "volumeDb": -15,
+    "volumeDbWithoutVoiceover": -9
+  },
+  "sfx": {
+    "file": "public/audio/sound_effects.wav",
+    "volumeDb": -10
+  },
+  "ducking": {
+    "enabled": true,
+    "threshold": 0.03,
+    "ratio": 6,
+    "attackMs": 20,
+    "releaseMs": 400
+  },
+  "master": {
+    "loudnessLUFS": -14,
+    "truePeakDb": -1.0,
+    "sampleRate": 48000,
+    "aacBitrate": "320k"
+  },
+  "preview": {
+    "burnInGuides": true,
+    "font": "public/fonts/Inter-SemiBold.otf"
+  }
+}
