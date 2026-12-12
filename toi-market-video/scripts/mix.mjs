@@ -78,7 +78,7 @@ for (const s of tl.scenes) {
   }
   if (cur.trim()) lines.push(cur.trim());
   const voFile = path.join(txtDir, `${s.id}_vo.txt`);
-  fs.writeFileSync(voFile, `VO ▸ ${lines.join('\n')}`);
+  fs.writeFileSync(voFile, `VO: ${lines.join('\n')}`);
   const [a, b] = s.voiceoverWindow;
   filters.push(`drawtext=fontfile='${font}':textfile='${esc(voFile)}':x=(w-tw)/2:y=h-th-200:fontsize=34:line_spacing=10:fontcolor=white:box=1:boxcolor=black@0.6:boxborderw=18:enable='between(t,${a},${b})'`);
 }
