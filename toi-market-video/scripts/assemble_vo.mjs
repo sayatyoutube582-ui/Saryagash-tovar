@@ -14,6 +14,27 @@ const dur = (f) => Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries
 // strip leading/trailing silence so the line starts exactly on its cue
 const trim = 'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.02,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05,areverse';
 
+// ---- single-file mode: public/audio/vo/full.wav (whole text in one ElevenLabs take)
+const full = ['.wav', '.mp3', '.m4a', '.flac'].map((e) => path.join(dir, 'full' + e)).find((f) => fs.existsSync(f));
+if (full) {
+  const res = execFileSync('sh', ['-c', `ffmpeg -hide_banner -i "${full}" -af silencedetect=noise=-38dB:d=0.25 -f null - 2>&1`]).toString();
+  const starts = [...res.matchAll(/silence_start: ([\d.]+)/g)].map((m) => Number(m[1]));
+  const ends = [...res.matchAll(/silence_end: ([\d.]+)/g)].map((m) => Number(m[1]));
+  const total = dur(full);
+  const gaps = starts.map((st, i) => ({st, en: ends[i] ?? total})).filter((g) => g.st > 0.3 && g.en < total - 0.1);
+  const need = tl.scenes.length - 1;
+  if (gaps.length < need) {
+    console.error(`full файлында ${need} үзіліс табылмады (${gaps.length} табылды). Сөйлемдер арасына "..." қойып, қайта жасаңыз немесе s1…s6 етіп бөлек жасаңыз.`);
+    process.exit(1);
+  }
+  const cuts = gaps.sort((a, b) => b.en - b.st - (a.en - a.st)).slice(0, need).sort((a, b) => a.st - b.st);
+  const bounds = [0, ...cuts.map((g) => (g.st + g.en) / 2), total];
+  for (let i = 0; i < tl.scenes.length; i++) {
+    execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', full, '-ss', String(bounds[i]), '-to', String(bounds[i + 1]), path.join(dir, `s${i + 1}.wav`)]);
+  }
+  console.log(`full файлы ${tl.scenes.length} жолға бөлінді (үзілістер: ${cuts.map((g) => g.st.toFixed(1) + 's').join(', ')})`);
+}
+
 const inputs = [];
 const parts = [];
 let warn = 0;
