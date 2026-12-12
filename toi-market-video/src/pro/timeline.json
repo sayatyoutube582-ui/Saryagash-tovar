@@ -116,11 +116,6 @@
   ],
   "sfx": [
     {
-      "t": 0.0,
-      "type": "drone",
-      "note": "empty hall room tone"
-    },
-    {
       "t": 0.07,
       "type": "boom",
       "note": "cold open: АСАБАСЫЗ БА? slams in"

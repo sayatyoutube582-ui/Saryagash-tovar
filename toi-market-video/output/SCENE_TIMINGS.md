@@ -54,7 +54,6 @@ Format: 1080×1920, 30 fps, 48 s (1440 frames). Timecodes are `MM:SS:FF`.
 
 | Time | Frame | Type | Note |
 |---|---|---|---|
-| 00:00:00 | 0 | drone | empty hall room tone |
 | 00:00:02 | 2 | boom | cold open: АСАБАСЫЗ БА? slams in |
 | 00:03:12 | 102 | whoosh | cut to the phone |
 | 00:03:18 | 108 | hit | second title |

@@ -13,7 +13,8 @@
     ]
   },
   "music": {
-    "_comment": "file = the music bed. startSeconds = where in the track the video starts.",
+    "enabled": false,
+    "_comment": "enabled=false: no background music (voice-over + SFX only). file = the music bed. startSeconds = where in the track the video starts.",
     "file": "public/audio/pro/background_music.wav",
     "startSeconds": 0.0,
     "fadeInSeconds": 0,
