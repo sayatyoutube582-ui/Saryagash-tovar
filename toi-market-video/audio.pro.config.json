@@ -3,7 +3,14 @@
   "voiceover": {
     "file": "public/audio/pro/voiceover.wav",
     "volumeDb": 0,
-    "offsetSeconds": 0.0
+    "offsetSeconds": 0.0,
+    "splitAt": [
+      4.17,
+      9.91,
+      16.38,
+      22.78,
+      28.7
+    ]
   },
   "music": {
     "_comment": "file = the music bed. startSeconds = where in the track the video starts.",

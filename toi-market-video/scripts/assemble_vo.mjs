@@ -56,7 +56,7 @@ tl.scenes.forEach((s, i) => {
   const ms = Math.round(a * 1000);
   inputs.push('-i', file);
   const k = inputs.length / 2 - 1;
-  parts.push(`[${k}:a]aresample=48000,aformat=channel_layouts=mono,${trim},adelay=${ms}:all=1[v${k}]`);
+  parts.push(`[${k}:a]aresample=48000,aformat=channel_layouts=mono,${trim},asetpts=N/SR/TB,adelay=${ms}:all=1,asetpts=N/SR/TB[v${k}]`);
 });
 if (!parts.length) {
   console.error(`Файл табылмады. ElevenLabs файлдарын ${path.relative(root, dir)}/s1.wav … s6.wav деп салыңыз.`);
