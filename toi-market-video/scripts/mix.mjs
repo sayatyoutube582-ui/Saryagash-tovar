@@ -1,16 +1,14 @@
 #!/usr/bin/env node
 // Final assembly: silent Remotion render + music + SFX (+ ElevenLabs voice-over when present).
-// Produces output/TOI_MARKET_TIKTOK_FINAL.mp4 and output/TOI_MARKET_TIKTOK_PREVIEW.mp4
+// Produces the ad's final + preview MP4 (paths in ads.json). Select the ad with AD=customers|pro.
 // (preview = same mix with burned-in timecode, scene names and voice-over cue lines).
 import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 
-const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-const r = (p) => path.join(root, p);
-const cfg = JSON.parse(fs.readFileSync(r('audio.config.json'), 'utf8'));
-const tl = JSON.parse(fs.readFileSync(r('src/timeline.json'), 'utf8'));
-const video = r(process.env.VIDEO || 'output/.cache/video_silent.mp4');
+import {AD_KEY, ad, cfg, r, root, tl} from './ad.mjs';
+
+const video = r(process.env.VIDEO || ad.silent);
 const out = r('output');
 fs.mkdirSync(path.join(out, '.cache'), {recursive: true});
 if (!fs.existsSync(video)) throw new Error(`Missing ${video}. Run "npm run render:video" first.`);
@@ -49,17 +47,17 @@ fc += `[mix]apad,atrim=0:${D},loudnorm=I=${m.loudnessLUFS}:TP=${m.truePeakDb}:LR
 
 const run = (args) => execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...args], {stdio: 'inherit'});
 
-const mixWav = path.join(out, '.cache', 'mix.wav');
+const mixWav = path.join(out, '.cache', `mix_${AD_KEY}.wav`);
 run([...inputs, '-filter_complex', fc, '-map', '[aout]', '-t', String(D), '-c:a', 'pcm_s16le', mixWav]);
 
 // ---------- FINAL
-const finalPath = path.join(out, 'TOI_MARKET_TIKTOK_FINAL.mp4');
+const finalPath = r(ad.final);
 run(['-i', video, '-i', mixWav, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', m.aacBitrate, '-ar', String(m.sampleRate), '-movflags', '+faststart', '-t', String(D), finalPath]);
 
 // ---------- PREVIEW with guides for voice-over editing
-const previewPath = path.join(out, 'TOI_MARKET_TIKTOK_PREVIEW.mp4');
+const previewPath = r(ad.preview);
 const font = r(cfg.preview.font).replace(/:/g, '\\:');
-const txtDir = path.join(out, '.cache', 'guides');
+const txtDir = path.join(out, '.cache', `guides_${AD_KEY}`);
 fs.mkdirSync(txtDir, {recursive: true});
 const esc = (p) => p.replace(/\\/g, '/').replace(/:/g, '\\:').replace(/'/g, "\\'");
 const filters = [
@@ -92,6 +90,6 @@ filters.push(`drawbox=x=0:y=ih-12:w=iw*t/${D}:h=12:color=0xD6B25E@0.9:t=fill`);
 run(['-i', video, '-i', mixWav, '-map', '0:v', '-map', '1:a', '-vf', filters.join(','), '-c:v', 'libx264', '-preset', 'medium', '-crf', '22', '-pix_fmt', 'yuv420p', '-r', String(tl.fps), '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-t', String(D), previewPath]);
 
 // ---------- stems for the editor
-fs.copyFileSync(mixWav, path.join(out, 'TOI_MARKET_AUDIO_MIX.wav'));
+fs.copyFileSync(mixWav, r(ad.mixWav));
 console.log(`Voice-over: ${hasVO ? 'included (' + cfg.voiceover.file + ')' : 'NOT FOUND - rendered music + SFX only; add public/audio/voiceover.wav and run npm run mix'}`);
 console.log('Wrote', path.relative(root, finalPath), 'and', path.relative(root, previewPath));

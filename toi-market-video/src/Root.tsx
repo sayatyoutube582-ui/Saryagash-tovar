@@ -5,6 +5,8 @@ import timeline from './timeline.json';
 import {FPS, SCENE_COMPONENTS, TOIMarketAd, TOTAL_FRAMES} from './Video';
 import {LogoMark, Wordmark} from './components/Logo';
 import {C} from './theme';
+import proTimeline from './pro/timeline.json';
+import {PRO_FPS, PRO_FRAMES, PRO_SCENES, TOIMarketPro} from './pro/ProVideo';
 
 loadAllFonts();
 
@@ -25,6 +27,11 @@ export const RemotionRoot: React.FC = () => (
     {/* Each scene on its own, for quick iteration in Remotion Studio */}
     {timeline.scenes.map((s) => (
       <Composition key={s.id} id={s.id} component={SCENE_COMPONENTS[s.id]} durationInFrames={Math.round((s.end - s.start) * FPS)} fps={FPS} width={W} height={H} />
+    ))}
+    {/* Second ad: for wedding professionals (48 s) */}
+    <Composition id="TOIMarketPro" component={TOIMarketPro} durationInFrames={PRO_FRAMES} fps={PRO_FPS} width={W} height={H} />
+    {proTimeline.scenes.map((s) => (
+      <Composition key={s.id} id={s.id} component={PRO_SCENES[s.id]} durationInFrames={Math.round((s.end - s.start) * PRO_FPS)} fps={PRO_FPS} width={W} height={H} />
     ))}
     {/* Logo master for export (PNG) */}
     <Still id="Logo" component={LogoStill} width={1080} height={1080} />

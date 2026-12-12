@@ -1,10 +1,13 @@
 #!/usr/bin/env node
-// Generates the voice-over script, scene timings and editor markers from src/timeline.json
+// Generates the voice-over script, scene timings and editor markers from the ad's timeline.
+// Select the ad with AD=customers|pro (see ads.json). File names get the ad's docsPrefix.
 import fs from 'node:fs';
 import path from 'node:path';
+import {AD_KEY, ad, cfg, root, tl} from './ad.mjs';
 
-const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-const tl = JSON.parse(fs.readFileSync(path.join(root, 'src/timeline.json'), 'utf8'));
+const P = ad.docsPrefix;
+const npmVo = AD_KEY === 'pro' ? 'npm run pro:vo' : 'npm run vo';
+const npmMix = AD_KEY === 'pro' ? 'npm run pro:mix' : 'npm run mix';
 const out = path.join(root, 'output');
 fs.mkdirSync(out, {recursive: true});
 
@@ -22,10 +25,13 @@ const srtT = (s) => {
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')},${String(ms % 1000).padStart(3, '0')}`;
 };
 // Pronunciation-friendly text for TTS (Latin brand words spelled the way they are said)
-const ttsText = (s) => s.replace(/TOI MARKET/g, 'Той Маркет').replace(/\bDJ\b/g, 'диджей').replace(/\bTOP\b/g, 'топ').replace(/300/g, 'үш жүз');
+const ttsRaw = (s) => s.replace(/TOI MARKET/g, 'Той Маркет').replace(/\bDJ\b/g, 'диджей').replace(/\bTOP\b/g, 'топ').replace(/300/g, 'үш жүз');
+
+const ttsText = (scene) => scene.tts ?? ttsRaw(scene.voiceover);
 
 // ---------------- VOICEOVER_SCRIPT.txt
-let vo = `TOI MARKET — TikTok / Reels / Shorts жарнамасы
+let vo = `${ad.title}
+TikTok / Reels / Shorts
 ДИКТОР МӘТІНІ / VOICE-OVER SCRIPT (Kazakh)
 Жалпы ұзақтығы / Total length: ${tl.durationSeconds} s, ${tl.fps} fps, ${tl.width}x${tl.height}
 
@@ -35,10 +41,11 @@ Voice: warm, confident, modern; unhurried but energetic. Natural Kazakh pronunci
 ElevenLabs:
   - Use a model that supports Kazakh (check the model's language list), stability ~0.45,
     similarity ~0.8, style ~0.3. Export WAV 48 kHz (or 44.1 kHz) mono/stereo.
-  - Either generate ONE file for the whole 43 s (place line starts at the times below),
-    or one file per line and assemble them on the times below.
-  - Save the final file as: public/audio/voiceover.wav  (starts at 00:00:00:00)
-  - Then run: npm run mix   (no video re-render needed)
+  - Paste ONLY the text (no timecodes) into ElevenLabs.
+  - Easiest: generate the whole text as ONE file and save it as ${ad.voDir}/full.wav (or .mp3),
+    or one file per line as ${ad.voDir}/s1.wav … s${tl.scenes.length}.wav
+  - Then run: ${npmVo}   (cuts the take into lines and puts each on its cue → ${cfg.voiceover.file})
+  - Then run: ${npmMix}  (no video re-render needed)
 
 Айту ережесі / Pronunciation:
   TOI MARKET -> "Той Маркет"      DJ -> "диджей"      TOP -> "топ"
@@ -57,7 +64,7 @@ for (const s of tl.scenes) {
 Экрандағы мәтін / On-screen: ${s.onScreenText.join('  |  ')}
 
 МӘТІН:       ${s.voiceover}
-TTS нұсқасы: ${ttsText(s.voiceover)}
+TTS нұсқасы: ${ttsText(s)}
 --------------------------------------------------------------------------------`;
 }
 vo += `
@@ -66,18 +73,21 @@ vo += `
 ${tl.scenes.map((s) => s.voiceover).join('\n')}
 
 TTS нұсқасы:
-${tl.scenes.map((s) => ttsText(s.voiceover)).join('\n')}
+${tl.scenes.map((s) => ttsText(s)).join('\n')}
 
 Ескерту: жарнамада тапсырыс санына немесе клиентке кепілдік берілмейді.
 Note: the narration must not promise guaranteed customers or bookings.
 `;
-fs.writeFileSync(path.join(out, 'VOICEOVER_SCRIPT.txt'), vo);
-fs.writeFileSync(path.join(root, 'VOICEOVER_SCRIPT.txt'), vo);
+fs.writeFileSync(path.join(out, `${P}VOICEOVER_SCRIPT.txt`), vo);
+fs.writeFileSync(path.join(root, `${P}VOICEOVER_SCRIPT.txt`), vo);
+// paste-ready ElevenLabs text: TTS spelling only, one line per scene, no timecodes
+const eleven = tl.scenes.map((s) => ttsText(s)).join('\n\n') + '\n';
+if (AD_KEY !== 'customers') fs.writeFileSync(path.join(out, `${AD_KEY === 'pro' ? 'PROFESSIONALS_' : P}ELEVENLABS_TEXT.txt`), eleven);
 
 // ---------------- SCENE_TIMINGS.md
-let md = `# TOI MARKET — Scene timings
+let md = `# ${ad.title} — Scene timings
 
-Generated from \`src/timeline.json\` (the single source of truth for scenes, voice-over windows and SFX cues).
+Generated from \`${ad.timeline}\` (the single source of truth for scenes, voice-over windows and SFX cues).
 Format: ${tl.width}×${tl.height}, ${tl.fps} fps, ${tl.durationSeconds} s (${tl.durationSeconds * tl.fps} frames). Timecodes are \`MM:SS:FF\`.
 
 | # | Scene | Start | End | Frames | On-screen text | VO window |
@@ -92,28 +102,31 @@ for (const s of tl.scenes) {
 }
 md += `## Sound-effect cues (sound_effects.wav)\n\n| Time | Frame | Type | Note |\n|---|---|---|---|\n`;
 for (const c of tl.sfx) md += `| ${tc(c.t)} | ${Math.round(c.t * tl.fps)} | ${c.type} | ${c.note} |\n`;
-md += `\n## Music map (background_music.wav, 120 BPM, D minor pentatonic)\n
+const G = tl.scenes[1].start;
+const RV = tl.scenes[tl.scenes.length - 1].start;
+const keyName = {50: 'D', 52: 'E', 48: 'C', 55: 'G', 57: 'A'}[tl.music?.rootMidi ?? 50] ?? 'D';
+md += `\n## Music map (background_music.wav, ${tl.music?.bpm ?? 120} BPM, ${keyName} minor pentatonic)\n
 | Time | Section |
 |---|---|
-| 0–6 s | Intro: low pads + soft dombra plucks (tension) |
-| 6–33 s | Groove: kick / clap / hats, sub bass, dombra ostinato |
-| 33–35 s | Breakdown + riser |
-| 35–43 s | Reveal chord, dombra flourishes at 38.6 s and 40.2 s, fade out |
+| 0–${G} s | Intro: low pads + soft dombra plucks (tension) |
+| ${G}–${RV - 2} s | Groove: kick / clap / hats, sub bass, dombra ostinato |
+| ${RV - 2}–${RV} s | Breakdown + riser |
+| ${RV}–${tl.durationSeconds} s | Reveal chord, dombra flourishes at ${RV + 3.6} s and ${RV + 5.2} s, fade out |
 `;
-fs.writeFileSync(path.join(out, 'SCENE_TIMINGS.md'), md);
+fs.writeFileSync(path.join(out, `${P}SCENE_TIMINGS.md`), md);
 
 // ---------------- markers for NLEs
 let srt = '';
 tl.scenes.forEach((s, i) => {
   srt += `${i + 1}\n${srtT(s.voiceoverWindow[0])} --> ${srtT(s.voiceoverWindow[1])}\n${s.voiceover}\n\n`;
 });
-fs.writeFileSync(path.join(out, 'VOICEOVER_CUES.srt'), srt);
+fs.writeFileSync(path.join(out, `${P}VOICEOVER_CUES.srt`), srt);
 let csv = 'Name,Start (s),End (s),Start TC,Duration (s),Type,Description\n';
 for (const s of tl.scenes) csv += `"${s.id} ${s.name}",${s.start},${s.end},${tc(s.start)},${s.end - s.start},scene,"${s.onScreenText.join(' / ')}"\n`;
 for (const s of tl.scenes) csv += `"VO ${s.id}",${s.voiceoverWindow[0]},${s.voiceoverWindow[1]},${tc(s.voiceoverWindow[0])},${(s.voiceoverWindow[1] - s.voiceoverWindow[0]).toFixed(1)},voiceover,"${s.voiceover}"\n`;
 for (const c of tl.sfx) csv += `"SFX ${c.type}",${c.t},${c.t},${tc(c.t)},0,sfx,"${c.note}"\n`;
-fs.writeFileSync(path.join(out, 'TIMING_MARKERS.csv'), csv);
+fs.writeFileSync(path.join(out, `${P}TIMING_MARKERS.csv`), csv);
 
 // ---------------- editing guide (kept in docs/, copied to output/)
 fs.copyFileSync(path.join(root, 'docs/EDITING_GUIDE.md'), path.join(out, 'EDITING_GUIDE.md'));
-console.log('Docs written to output/: VOICEOVER_SCRIPT.txt, SCENE_TIMINGS.md, VOICEOVER_CUES.srt, TIMING_MARKERS.csv, EDITING_GUIDE.md');
+console.log(`[${AD_KEY}] docs written to output/: ${P}VOICEOVER_SCRIPT.txt, ${P}SCENE_TIMINGS.md, ${P}VOICEOVER_CUES.srt, ${P}TIMING_MARKERS.csv, EDITING_GUIDE.md`);

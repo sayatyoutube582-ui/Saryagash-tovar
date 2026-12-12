@@ -1,0 +1,29 @@
+{
+  "_comment": "Ads built from this project. Pick one with AD=<key> (default: customers), e.g. AD=pro npm run mix",
+  "customers": {
+    "title": "TOI MARKET — тапсырыс берушілерге арналған жарнама (customers)",
+    "composition": "TOIMarketAd",
+    "timeline": "src/timeline.json",
+    "audioConfig": "audio.config.json",
+    "audioDir": "public/audio",
+    "voDir": "public/audio/vo",
+    "silent": "output/.cache/video_silent.mp4",
+    "final": "output/TOI_MARKET_TIKTOK_FINAL.mp4",
+    "preview": "output/TOI_MARKET_TIKTOK_PREVIEW.mp4",
+    "mixWav": "output/TOI_MARKET_AUDIO_MIX.wav",
+    "docsPrefix": "CUSTOMERS_"
+  },
+  "pro": {
+    "title": "TOI MARKET — той мамандарына арналған жарнама (professionals)",
+    "composition": "TOIMarketPro",
+    "timeline": "src/pro/timeline.json",
+    "audioConfig": "audio.pro.config.json",
+    "audioDir": "public/audio/pro",
+    "voDir": "public/audio/pro/vo",
+    "silent": "output/.cache/pro_silent.mp4",
+    "final": "output/TOI_MARKET_PROFESSIONALS_TIKTOK.mp4",
+    "preview": "output/TOI_MARKET_PROFESSIONALS_PREVIEW.mp4",
+    "mixWav": "output/TOI_MARKET_PROFESSIONALS_AUDIO_MIX.wav",
+    "docsPrefix": ""
+  }
+}

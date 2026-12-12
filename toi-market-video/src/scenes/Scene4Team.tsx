@@ -16,7 +16,7 @@ const PHONE_AT = 144;
 const TAB_TAP = 177; // 24.9 s
 const ACCEPT = [189, 198, 207, 216];
 
-type PanelDef = {
+export type PanelDef = {
   label: string;
   bg: string;
   rim: string;
@@ -24,7 +24,7 @@ type PanelDef = {
   draw: (f: number) => React.ReactNode;
 };
 
-const PANELS: PanelDef[] = [
+export const PANELS: PanelDef[] = [
   {label: 'БАЯНШЫ', bg: '#3a1420', rim: C.warm, footage: FOOTAGE.s4_bayan, draw: (f) => <BayanPlayer breath={f / 8} rim={C.warm} />},
   {label: 'ДОМБЫРАШЫ', bg: '#2e2412', rim: C.goldLight, footage: FOOTAGE.s4_dombra, draw: (f) => <DombraPlayer strum={f * 1.3} rim={C.goldLight} />},
   {label: 'ӘНШІ', bg: '#3b1636', rim: '#FFC6A8', footage: FOOTAGE.s4_singer, draw: (f) => <SingerFigure sway={f / 12} rim="#FFC6A8" />},
@@ -32,7 +32,7 @@ const PANELS: PanelDef[] = [
 ];
 
 /** One cinematic musician shot (1080x1920 space). */
-const Panel: React.FC<{def: PanelDef; f: number; i: number}> = ({def, f, i}) => {
+export const Panel: React.FC<{def: PanelDef; f: number; i: number}> = ({def, f, i}) => {
   const push = prog(f, 0, 60, easeInOut);
   return (
     <AbsoluteFill style={{overflow: 'hidden', background: '#05040a'}}>
@@ -55,7 +55,7 @@ const Panel: React.FC<{def: PanelDef; f: number; i: number}> = ({def, f, i}) => 
   );
 };
 
-const PanelLabel: React.FC<{text: string; p: number}> = ({text, p}) => (
+export const PanelLabel: React.FC<{text: string; p: number}> = ({text, p}) => (
   <div style={{position: 'absolute', left: 0, right: 0, top: 1380, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, opacity: p}}>
     <div style={{height: 2, width: 120 * p, background: C.gold}} />
     <div style={{fontFamily: FONT.display, fontWeight: 800, fontSize: 64, letterSpacing: '0.24em', paddingLeft: '0.24em', color: C.white, textShadow: '0 6px 30px rgba(0,0,0,0.7)', transform: `translateY(${(1 - p) * 20}px)`}}>{text}</div>

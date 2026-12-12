@@ -15,13 +15,11 @@ export const PACKAGES = [
   {name: 'VIP', price: 1000, duration: '7 күн', icon: Crown, at: 48},
 ] as const;
 
-const VIP_TAP = 108; // 30.6 s
-const TO_PHONE = 120; // 31.6 s
-const PROMOTE = 150;
+const VIP_TAP = 108; // 30.6 s in the customers ad
 
 const fmt = (n: number) => (n >= 1000 ? `${Math.floor(n / 1000)} ${String(n % 1000).padStart(3, '0')}` : String(n));
 
-const PriceCard: React.FC<{i: number; f: number}> = ({i, f}) => {
+const PriceCard: React.FC<{i: number; f: number; vipTap?: number}> = ({i, f, vipTap = VIP_TAP}) => {
   const {fps} = useVideoConfig();
   const pk = PACKAGES[i];
   const s = spr(f, fps, pk.at, 17, 0.8);
@@ -29,7 +27,7 @@ const PriceCard: React.FC<{i: number; f: number}> = ({i, f}) => {
   // count up in clean steps of 10 so the digits read like an odometer
   const val = Math.round((pk.price * count) / 10) * 10;
   const vip = pk.name === 'VIP';
-  const chosen = prog(f, VIP_TAP + 2, VIP_TAP + 12);
+  const chosen = prog(f, vipTap + 2, vipTap + 12);
   const dim = vip ? 0 : chosen * 0.45;
   const Icon = pk.icon;
   return (
@@ -107,12 +105,21 @@ const PriceCard: React.FC<{i: number; f: number}> = ({i, f}) => {
   );
 };
 
-export const Scene5Top: React.FC = () => {
+type HLine = {text: string; gold?: boolean; size?: number};
+
+/** Reused by the professionals ad: `delay` stretches the card phase, `total` is the scene length in frames. */
+export const Scene5Top: React.FC<{headline?: HLine[]; total?: number; delay?: number}> = ({
+  headline = [{text: 'ӨЗІҢІЗДІ'}, {text: 'ЖАРНАМАЛАҢЫЗ!', gold: true}],
+  total = 240,
+  delay = 0,
+}) => {
   const f = useCurrentFrame();
+  const TO_PHONE = 120 + delay;
+  const PROMOTE = 150 + delay;
   const cardsOut = prog(f, TO_PHONE - 4, TO_PHONE + 10, easeInOut);
   const phoneP = prog(f, TO_PHONE + 2, TO_PHONE + 20, easeOut);
   const promoteP = prog(f, PROMOTE, PROMOTE + 18, easeInOut);
-  const out = prog(f, 228, 240, (x) => x * x);
+  const out = prog(f, total - 12, total, (x) => x * x);
   return (
     <AbsoluteFill style={{background: C.navy950}}>
       <StudioBg keyY={45} />
@@ -120,7 +127,7 @@ export const Scene5Top: React.FC = () => {
       <AbsoluteFill style={{opacity: 1 - cardsOut, transform: `translateY(${-cardsOut * 120}px) scale(${1 - cardsOut * 0.08})`}}>
         <Kicker text="TOP ЖАРНАМА" top={540} p={prog(f, 10, 24)} />
         {[0, 1, 2].map((i) => (
-          <PriceCard key={i} i={i} f={f} />
+          <PriceCard key={i} i={i} f={f} vipTap={VIP_TAP + delay} />
         ))}
         <div
           style={{
@@ -156,8 +163,8 @@ export const Scene5Top: React.FC = () => {
       )}
       <LightSweep p={prog(f, 50, 84)} opacity={0.18} />
       <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(5,10,28,0.85) 0%, rgba(5,10,28,0) 30%)'}} />
-      <Headline lines={[{text: 'ӨЗІҢІЗДІ'}, {text: 'ЖАРНАМАЛАҢЫЗ!', gold: true}]} inAt={4} outAt={226} top={230} size={100} />
-      <ConceptNote p={phoneP * (1 - prog(f, 222, 232))} top={1700} />
+      <Headline lines={headline} inAt={4} outAt={total - 14} top={230} size={100} />
+      <ConceptNote p={phoneP * (1 - prog(f, total - 18, total - 8))} top={1700} />
       {/* riser flash into the reveal */}
       <AbsoluteFill style={{background: '#FFF4D6', opacity: out * 0.6}} />
       <Vignette strength={0.6} />

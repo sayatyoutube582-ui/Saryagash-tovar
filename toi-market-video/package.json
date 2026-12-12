@@ -2,7 +2,7 @@
   "name": "toi-market-video",
   "version": "1.0.0",
   "private": true,
-  "description": "TOI MARKET - 9:16 TikTok / Reels / Shorts commercial (Remotion project)",
+  "description": "TOI MARKET - 9:16 TikTok / Reels / Shorts commercials (customers ad + professionals ad), Remotion project",
   "scripts": {
     "studio": "remotion studio src/index.ts",
     "typecheck": "tsc --noEmit",
@@ -11,7 +11,13 @@
     "mix": "node scripts/mix.mjs",
     "docs": "node scripts/build_docs.mjs",
     "build": "npm run audio && npm run render:video && npm run mix && npm run docs",
-    "vo": "node scripts/assemble_vo.mjs"
+    "vo": "node scripts/assemble_vo.mjs",
+    "pro:audio": "python3 scripts/generate_audio.py src/pro/timeline.json public/audio/pro",
+    "pro:render": "remotion render src/index.ts TOIMarketPro output/.cache/pro_silent.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p --concurrency=4",
+    "pro:vo": "AD=pro node scripts/assemble_vo.mjs",
+    "pro:mix": "AD=pro node scripts/mix.mjs",
+    "pro:docs": "AD=pro node scripts/build_docs.mjs",
+    "pro:build": "npm run pro:audio && npm run pro:render && npm run pro:mix && npm run pro:docs"
   },
   "dependencies": {
     "@fontsource/cormorant-garamond": "^5.3.1",

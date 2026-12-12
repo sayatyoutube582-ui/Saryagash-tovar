@@ -1,0 +1,38 @@
+{
+  "_comment": "Audio mix for the professionals ad (AD=pro). Edit and run `npm run pro:mix` (no re-render needed). Volumes in dB.",
+  "voiceover": {
+    "file": "public/audio/pro/voiceover.wav",
+    "volumeDb": 0,
+    "offsetSeconds": 0.0
+  },
+  "music": {
+    "_comment": "file = the music bed. startSeconds = where in the track the video starts.",
+    "file": "public/audio/pro/background_music.wav",
+    "startSeconds": 0.0,
+    "fadeInSeconds": 0,
+    "fadeOutSeconds": 0,
+    "volumeDb": -15,
+    "volumeDbWithoutVoiceover": -9
+  },
+  "sfx": {
+    "file": "public/audio/pro/sound_effects.wav",
+    "volumeDb": -10
+  },
+  "ducking": {
+    "enabled": true,
+    "threshold": 0.03,
+    "ratio": 6,
+    "attackMs": 20,
+    "releaseMs": 400
+  },
+  "master": {
+    "loudnessLUFS": -14,
+    "truePeakDb": -1.0,
+    "sampleRate": 48000,
+    "aacBitrate": "320k"
+  },
+  "preview": {
+    "burnInGuides": true,
+    "font": "public/fonts/Inter-SemiBold.otf"
+  }
+}

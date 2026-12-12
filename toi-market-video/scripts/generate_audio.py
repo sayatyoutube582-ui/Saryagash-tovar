@@ -9,9 +9,14 @@ Creates:
 
 The voice-over (public/audio/voiceover.wav) is NOT generated: it comes from ElevenLabs.
 
-Music: 120 BPM, D minor pentatonic (common in Kazakh folk melody), a dombra-style
-plucked ostinato (Karplus-Strong), warm pads, soft kick/hat groove from 6 s,
-breakdown + riser into the 35 s brand reveal, then a sustained resolve.
+Music: minor pentatonic (common in Kazakh folk melody), a dombra-style plucked ostinato
+(Karplus-Strong), warm pads, soft kick/hat groove from the 2nd scene, breakdown + riser
+into the last scene (brand reveal), then a sustained resolve. Tempo / key / seed come from
+the timeline's "music" block (defaults: 120 BPM, D minor).
+
+Usage: python3 scripts/generate_audio.py [timeline.json] [output_dir]
+  customers ad: (defaults) src/timeline.json  public/audio
+  pros ad:      src/pro/timeline.json         public/audio/pro
 """
 import json
 import os
@@ -21,12 +26,19 @@ import numpy as np
 
 SR = 48000
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TL = json.load(open(os.path.join(ROOT, "src", "timeline.json")))
+import sys
+TL_PATH = os.path.join(ROOT, sys.argv[1]) if len(sys.argv) > 1 else os.path.join(ROOT, "src", "timeline.json")
+OUT_DIR = os.path.join(ROOT, sys.argv[2]) if len(sys.argv) > 2 else os.path.join(ROOT, "public", "audio")
+TL = json.load(open(TL_PATH))
+MUS = TL.get("music", {})
+GROOVE = float(TL["scenes"][1]["start"])  # groove enters on the solution cut
+REVEAL = float(TL["scenes"][-1]["start"])  # brand reveal hit
+TRANSPOSE = int(MUS.get("rootMidi", 50)) - 50
 DUR = float(TL["durationSeconds"])
 N = int(SR * DUR)
-rng = np.random.default_rng(42)
+rng = np.random.default_rng(int(MUS.get("seed", 42)))
 
-BPM = 120.0
+BPM = float(MUS.get("bpm", 120))
 BEAT = 60.0 / BPM
 
 
@@ -131,7 +143,7 @@ def noise_sweep(dur, f0, f1, rise=True):
 def build_music():
     m = np.zeros((N, 2))
     # D minor pentatonic: D F G A C
-    D3, F3, G3, A3, C4, D4, F4, G4, A4 = 50, 53, 55, 57, 60, 62, 65, 67, 69
+    D3, F3, G3, A3, C4, D4, F4, G4, A4 = [n + TRANSPOSE for n in (50, 53, 55, 57, 60, 62, 65, 67, 69)]
     chords = [  # 2-bar chords (4 s)
         [D3, A3, F4],
         [C4 - 12, G3, D4 + 0],
@@ -141,15 +153,15 @@ def build_music():
     # Pads whole track (soft in scene 1)
     t = 0.0
     k = 0
-    while t < 35.0:
+    while t < REVEAL:
         ch = chords[k % 4]
-        g = 0.10 if t < 6 else 0.16
-        add(m, pad([midi(n) for n in ch], 4.4, cutoff=900 if t < 6 else 1600), t, g, pan=-0.2)
+        g = 0.10 if t < GROOVE else 0.16
+        add(m, pad([midi(n) for n in ch], 4.4, cutoff=900 if t < GROOVE else 1600), t, g, pan=-0.2)
         add(m, pad([midi(n + 12) for n in ch], 4.4, cutoff=2200), t, g * 0.35, pan=0.3)
         t += 4.0
         k += 1
     # Sub bass on chord roots from 6 s
-    for i in range(int(6 / BEAT), int(34.5 / BEAT)):
+    for i in range(int(GROOVE / BEAT), int((REVEAL - 0.5) / BEAT)):
         tt = i * BEAT
         root = chords[int(tt // 4) % 4][0] - 12
         n = int(BEAT * 0.95 * SR)
@@ -161,15 +173,15 @@ def build_music():
     six = BEAT / 4
     i = 0
     tt = 0.5
-    while tt < 34.6:
+    while tt < REVEAL - 0.4:
         step = pattern[i % 16]
-        if step is not None and (tt >= 6 or i % 2 == 0):
+        if step is not None and (tt >= GROOVE or i % 2 == 0):
             ch = chords[int(tt // 4) % 4]
-            note = scale[step] if tt >= 6 else scale[step] - 12
+            note = scale[step] if tt >= GROOVE else scale[step] - 12
             if step == 0:
                 note = ch[0] + 12
             vel = 0.22 if i % 4 == 0 else 0.15
-            if tt < 6:
+            if tt < GROOVE:
                 vel *= 0.6
             add(m, pluck(midi(note), 0.5, bright=0.7), tt, vel, pan=0.25 if i % 2 else -0.15)
             if i % 4 == 0:  # drone string (dombra's second string)
@@ -177,7 +189,7 @@ def build_music():
         tt += six
         i += 1
     # Drums from 6 s to 33 s, breakdown before reveal
-    for b in range(int(6 / BEAT), int(33 / BEAT)):
+    for b in range(int(GROOVE / BEAT), int((REVEAL - 2) / BEAT)):
         tt = b * BEAT
         if b % 2 == 0:
             add(m, kick(), tt, 0.55)
@@ -190,17 +202,17 @@ def build_music():
         if b % 4 == 3:
             add(m, hat(0.04), tt + BEAT * 0.75, 0.035, pan=-0.4)
     # Riser 33 -> 35
-    add(m, noise_sweep(2.0, 400, 9000, True), 33.0, 0.10)
+    add(m, noise_sweep(2.0, 400, 9000, True), REVEAL - 2, 0.10)
     # Reveal: big chord at 35, long tail
     reveal = [D3 - 12, D3, A3, D4, F4, A4]
-    add(m, pad([midi(n) for n in reveal], 8.0, cutoff=2600, detune=0.006), 35.0, 0.26)
+    add(m, pad([midi(n) for n in reveal], 8.0, cutoff=2600, detune=0.006), REVEAL, 0.26)
     for j, n in enumerate([D4, F4, A4, D4 + 12]):
-        add(m, pluck(midi(n), 2.2, bright=0.8, decay=0.998), 35.0 + j * 0.09, 0.22, pan=-0.3 + j * 0.2)
+        add(m, pluck(midi(n), 2.2, bright=0.8, decay=0.998), REVEAL + j * 0.09, 0.22, pan=-0.3 + j * 0.2)
     # Tiny dombra flourish under the tagline and the badge
     for j, n in enumerate([A4, G4, F4, D4]):
-        add(m, pluck(midi(n), 0.7, bright=0.7), 38.6 + j * 0.125, 0.14, pan=0.2)
+        add(m, pluck(midi(n), 0.7, bright=0.7), REVEAL + 3.6 + j * 0.125, 0.14, pan=0.2)
     for j, n in enumerate([D4, F4, A4, D4 + 12]):
-        add(m, pluck(midi(n), 1.6, bright=0.75), 40.2 + j * 0.1, 0.16, pan=-0.2)
+        add(m, pluck(midi(n), 1.6, bright=0.75), REVEAL + 5.2 + j * 0.1, 0.16, pan=-0.2)
     # simple stereo room: short multi-tap delay
     out = m.copy()
     for d, g in [(0.031, 0.25), (0.067, 0.18), (0.113, 0.12), (0.19, 0.08)]:
@@ -307,7 +319,7 @@ def write(path, x, peak_db=-1.0):
 
 
 if __name__ == "__main__":
-    out_dir = os.path.join(ROOT, "public", "audio")
+    out_dir = OUT_DIR
     os.makedirs(out_dir, exist_ok=True)
     write(os.path.join(out_dir, "background_music.wav"), build_music(), -1.0)
     write(os.path.join(out_dir, "sound_effects.wav"), build_sfx(), -1.0)
