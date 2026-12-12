@@ -3,39 +3,63 @@
   "width": 1080,
   "height": 1920,
   "durationSeconds": 48,
-  "music": {"bpm": 116, "rootMidi": 52, "seed": 7},
+  "music": {
+    "bpm": 116,
+    "rootMidi": 52,
+    "seed": 7,
+    "energy": true
+  },
   "scenes": [
     {
       "id": "P1",
       "name": "МӘСЕЛЕ / THE PROBLEM",
       "start": 0,
       "end": 7,
-      "onScreenText": ["АСАБАСЫЗ БА?", "ТОЙҒА ТАПСЫРЫС ІЗДЕП ЖҮРСІЗ БЕ?"],
-      "voiceover": "Асабасыз ба? Тойға тапсырыс іздеп, телефонға қарап отырсыз ба?",
-      "tts": "Асабасыз ба? ... Тойға тапсырыс іздеп, телефонға қарап отырсыз ба?",
-      "voiceoverWindow": [0.5, 6.6],
-      "visual": "Empty banquet hall after hours, a wedding host alone at a set table checking his phone; slow push-in; insert of an empty booking calendar."
+      "onScreenText": [
+        "АСАБАСЫЗ БА?",
+        "ТОЙҒА ТАПСЫРЫС ІЗДЕП ЖҮРСІЗ БЕ?"
+      ],
+      "voiceover": "Асабасыз ба? Тойға тапсырыс күтіп, телефонға қарап отырсыз ба?",
+      "tts": "Асабасыз ба? ... Тойға тапсырыс күтіп, телефонға қарап отырсыз ба?",
+      "voiceoverWindow": [
+        0.5,
+        6.6
+      ],
+      "visual": "Cold open with no fade: title slams in over the empty banquet hall at frame 2 with a camera shake; host alone at a set table checking his phone; push-in; insert of an empty booking calendar."
     },
     {
       "id": "P2",
       "name": "АСАБАЛАР / HOSTS",
       "start": 7,
       "end": 15,
-      "onScreenText": ["АСАБАЛАРҒА ЖАҢА МҮМКІНДІК!", "ТОЙ ТАПСЫРЫСТАРЫ БІР ЖЕРДЕ!"],
-      "voiceover": "TOI MARKET — асабаларға жаңа мүмкіндік. Сарыағаш ауданындағы той тапсырыстары бір жерде болады.",
-      "tts": "Той Маркет — асабаларға жаңа мүмкіндік. Сарыағаш ауданындағы той тапсырыстары бір жерде болады.",
-      "voiceoverWindow": [7.4, 14.6],
-      "visual": "Confident host on a wedding stage, guests celebrating; zoom into the phone: TOI MARKET order listings, host sends an application."
+      "onScreenText": [
+        "АСАБАЛАРҒА ЖАҢА МҮМКІНДІК!",
+        "ТОЙ ТАПСЫРЫСТАРЫ БІР ЖЕРДЕ!"
+      ],
+      "voiceover": "TOI MARKET — асабаларға жаңа мүмкіндік. Той тапсырыстары енді бір жерде болады.",
+      "tts": "Той Маркет — асабаларға жаңа мүмкіндік! Той тапсырыстары енді бір жерде болады.",
+      "voiceoverWindow": [
+        7.4,
+        14.6
+      ],
+      "visual": "Confident host on a wedding stage, guests celebrating; zoom into the phone: TOI MARKET order listings, host sends an application. Order cards pop out of the phone and float around it in depth."
     },
     {
       "id": "P3",
       "name": "МУЗЫКАНТТАР / MUSICIANS",
       "start": 15,
       "end": 23,
-      "onScreenText": ["БАЯНИСТЕР", "ДОМБЫРАШЫЛАР", "ӘНШІЛЕР"],
-      "voiceover": "Баянистер, домбырашылар, әншілер, бишілер мен дыбыс операторлары — профиліңізді ашып, өнеріңізді көрсетіңіз.",
-      "tts": "Баянистер, домбырашылар, әншілер, бишілер мен дыбыс операторлары — профиліңізді ашып, өнеріңізді көрсетіңіз.",
-      "voiceoverWindow": [15.3, 22.6],
+      "onScreenText": [
+        "БАЯНИСТЕР",
+        "ДОМБЫРАШЫЛАР",
+        "ӘНШІЛЕР"
+      ],
+      "voiceover": "Баянист, домбырашы, әнші, биші, дыбыс операторы — профиліңізді ашып, өнеріңізді көрсетіңіз.",
+      "tts": "Баянист, домбырашы, әнші, биші, дыбыс операторы — профиліңізді ашып, өнеріңізді көрсетіңіз.",
+      "voiceoverWindow": [
+        15.3,
+        22.6
+      ],
       "visual": "Three cinematic shots: bayan player, dombra player, singer at a wedding; then their profiles in the app (categories incl. dancers and sound operators)."
     },
     {
@@ -43,10 +67,15 @@
       "name": "КОМАНДА / BUILD YOUR TEAM",
       "start": 23,
       "end": 31,
-      "onScreenText": ["ӨЗ КОМАНДАҢДЫ ЖИНА!"],
-      "voiceover": "Асаба болсаңыз, командаңызды бір жерден жинаңыз: шақыру жібересіз, мамандар бір батырмамен қабылдайды.",
-      "tts": "Асаба болсаңыз, командаңызды бір жерден жинаңыз: шақыру жібересіз, мамандар бір батырмамен қабылдайды.",
-      "voiceoverWindow": [23.4, 30.6],
+      "onScreenText": [
+        "ӨЗ КОМАНДАҢДЫ ЖИНА!"
+      ],
+      "voiceover": "Асаба болсаңыз — командаңызды бір жерден жинаңыз. Шақыру жібересіз, мамандар бір батырмамен қабылдайды.",
+      "tts": "Асаба болсаңыз — командаңызды бір жерден жинаңыз. Шақыру жібересіз, мамандар бір батырмамен қабылдайды.",
+      "voiceoverWindow": [
+        23.4,
+        30.6
+      ],
       "visual": "Host organises the team: bayan, dombra, singer, DJ fill four slots; musician receives the invitation and accepts; host's team list fills up."
     },
     {
@@ -54,10 +83,15 @@
       "name": "TOP ЖАРНАМА / TOP ADVERTISING",
       "start": 31,
       "end": 40,
-      "onScreenText": ["ҚЫЗМЕТІҢДІ ЖАРНАМАЛА!"],
+      "onScreenText": [
+        "ҚЫЗМЕТІҢДІ ЖАРНАМАЛА!"
+      ],
       "voiceover": "Қызметіңізді TOP бөлімінде жарнамалаңыз: 300 теңгеден бастап, 24 сағаттан 7 күнге дейін.",
       "tts": "Қызметіңізді топ бөлімінде жарнамалаңыз: үш жүз теңгеден бастап, жиырма төрт сағаттан жеті күнге дейін.",
-      "voiceoverWindow": [31.4, 39.4],
+      "voiceoverWindow": [
+        31.4,
+        39.4
+      ],
       "visual": "Premium package cards with animated prices: START 300 ₸ / 24 сағат, PRO 700 ₸ / 3 күн, VIP 1000 ₸ / 7 күн; a profile moves into the TOP section."
     },
     {
@@ -65,57 +99,276 @@
       "name": "ФИНАЛ / FINAL",
       "start": 40,
       "end": 48,
-      "onScreenText": ["АСАБАЛАР МЕН ӨНЕР АДАМДАРЫНА АРНАЛҒАН!", "TOI MARKET", "САРЫАҒАШ АУДАНЫ", "ҚАЗІРДЕН БАСТАП ТІРКЕЛУГЕ ДАЙЫНДАЛЫҢЫЗ!"],
-      "voiceover": "TOI MARKET — асабалар мен өнер адамдарына арналған. Сарыағаш ауданы. Қазірден бастап тіркелуге дайындалыңыз!",
-      "tts": "Той Маркет — асабалар мен өнер адамдарына арналған. Сарыағаш ауданы. Қазірден бастап тіркелуге дайындалыңыз!",
-      "voiceoverWindow": [40.6, 47.5],
-      "visual": "Dark premium set, gold light beams and particles, emblem draws itself, wordmark, district line, gold call to action, clean end frame."
+      "onScreenText": [
+        "АСАБАЛАР МЕН ӨНЕР АДАМДАРЫНА АРНАЛҒАН!",
+        "TOI MARKET",
+        "АСАБА · БАЯНИСТ · ДОМБЫРАШЫ · ӘНШІ · БИШІ · DJ · ДЫБЫС ОПЕРАТОРЫ",
+        "ҚАЗІРДЕН БАСТАП ТІРКЕЛУГЕ ДАЙЫНДАЛЫҢЫЗ!"
+      ],
+      "voiceover": "TOI MARKET — асабалар мен өнер адамдарына арналған. Қазірден бастап тіркелуге дайындалыңыз!",
+      "tts": "Той Маркет — асабалар мен өнер адамдарына арналған. Қазірден бастап тіркелуге дайындалыңыз!",
+      "voiceoverWindow": [
+        40.6,
+        47.5
+      ],
+      "visual": "Dark premium set, gold light beams and particles, emblem slams in with a shockwave, wordmark, two ribbons of professions scrolling in opposite directions, gold call to action with a shine sweep."
     }
   ],
   "sfx": [
-    {"t": 0.0, "type": "drone", "note": "empty hall room tone"},
-    {"t": 0.45, "type": "hit", "note": "АСАБАСЫЗ БА?"},
-    {"t": 3.4, "type": "whoosh", "note": "cut to the phone"},
-    {"t": 3.6, "type": "hit", "note": "second title"},
-    {"t": 4.4, "type": "tick", "note": "calendar scroll"},
-    {"t": 4.8, "type": "tick", "note": "calendar scroll"},
-    {"t": 5.2, "type": "tick", "note": "calendar scroll"},
-    {"t": 6.4, "type": "riser", "note": "into the stage"},
-    {"t": 7.0, "type": "impact", "note": "stage hit"},
-    {"t": 10.5, "type": "whoosh", "note": "zoom into the phone"},
-    {"t": 11.0, "type": "shimmer", "note": "orders list"},
-    {"t": 13.2, "type": "tap", "note": "Өтінім беру"},
-    {"t": 13.4, "type": "success", "note": "application sent"},
-    {"t": 15.0, "type": "whoosh", "note": "cut to musicians"},
-    {"t": 15.1, "type": "hit", "note": "panel: bayan"},
-    {"t": 16.75, "type": "hit", "note": "panel: dombra"},
-    {"t": 18.5, "type": "hit", "note": "panel: singer"},
-    {"t": 20.2, "type": "whoosh", "note": "into the profiles screen"},
-    {"t": 21.3, "type": "tick", "note": "category chips scroll"},
-    {"t": 23.0, "type": "whoosh", "note": "cut to the team"},
-    {"t": 24.0, "type": "pop", "note": "slot: bayan"},
-    {"t": 24.4, "type": "pop", "note": "slot: dombra"},
-    {"t": 24.8, "type": "pop", "note": "slot: singer"},
-    {"t": 25.2, "type": "pop", "note": "slot: DJ"},
-    {"t": 25.9, "type": "whoosh", "note": "invitation flies out"},
-    {"t": 26.8, "type": "notify", "note": "musician receives invitation"},
-    {"t": 28.0, "type": "tap", "note": "Қабылдау"},
-    {"t": 28.15, "type": "success", "note": "invitation accepted"},
-    {"t": 28.7, "type": "whoosh", "note": "to the host's team list"},
-    {"t": 29.3, "type": "success", "note": "team member accepted"},
-    {"t": 29.6, "type": "success", "note": "team member accepted"},
-    {"t": 29.9, "type": "success", "note": "team member accepted"},
-    {"t": 31.0, "type": "whoosh", "note": "cut to pricing"},
-    {"t": 31.6, "type": "count", "note": "START price counts"},
-    {"t": 32.1, "type": "count", "note": "PRO price counts"},
-    {"t": 32.6, "type": "count", "note": "VIP price counts"},
-    {"t": 35.27, "type": "tap", "note": "VIP selected"},
-    {"t": 35.67, "type": "whoosh", "note": "to the TOP section"},
-    {"t": 36.7, "type": "shimmer", "note": "profile promoted to TOP"},
-    {"t": 38.4, "type": "riser", "note": "riser into the finale"},
-    {"t": 40.0, "type": "impact", "note": "finale hit"},
-    {"t": 40.4, "type": "shimmer", "note": "gold particles"},
-    {"t": 42.7, "type": "shimmer", "note": "САРЫАҒАШ АУДАНЫ"},
-    {"t": 44.0, "type": "hit", "note": "call to action"}
+    {
+      "t": 0.0,
+      "type": "drone",
+      "note": "empty hall room tone"
+    },
+    {
+      "t": 0.07,
+      "type": "boom",
+      "note": "cold open: АСАБАСЫЗ БА? slams in"
+    },
+    {
+      "t": 3.4,
+      "type": "whoosh",
+      "note": "cut to the phone"
+    },
+    {
+      "t": 3.6,
+      "type": "hit",
+      "note": "second title"
+    },
+    {
+      "t": 4.4,
+      "type": "tick",
+      "note": "calendar scroll"
+    },
+    {
+      "t": 4.8,
+      "type": "tick",
+      "note": "calendar scroll"
+    },
+    {
+      "t": 5.2,
+      "type": "tick",
+      "note": "calendar scroll"
+    },
+    {
+      "t": 6.4,
+      "type": "riser",
+      "note": "into the stage"
+    },
+    {
+      "t": 6.4,
+      "type": "reverse",
+      "note": "reverse swell into the drop"
+    },
+    {
+      "t": 7.0,
+      "type": "boom",
+      "note": "drop: stage hit"
+    },
+    {
+      "t": 10.5,
+      "type": "whoosh",
+      "note": "zoom into the phone"
+    },
+    {
+      "t": 11.0,
+      "type": "shimmer",
+      "note": "orders list"
+    },
+    {
+      "t": 12.0,
+      "type": "pop",
+      "note": "order card pops out"
+    },
+    {
+      "t": 12.33,
+      "type": "pop",
+      "note": "order card pops out"
+    },
+    {
+      "t": 12.67,
+      "type": "pop",
+      "note": "order card pops out"
+    },
+    {
+      "t": 13.2,
+      "type": "tap",
+      "note": "Өтінім беру"
+    },
+    {
+      "t": 13.4,
+      "type": "success",
+      "note": "application sent"
+    },
+    {
+      "t": 14.4,
+      "type": "reverse",
+      "note": "swell into musicians"
+    },
+    {
+      "t": 15.0,
+      "type": "whoosh",
+      "note": "cut to musicians"
+    },
+    {
+      "t": 15.1,
+      "type": "hit",
+      "note": "panel: bayan"
+    },
+    {
+      "t": 16.75,
+      "type": "hit",
+      "note": "panel: dombra"
+    },
+    {
+      "t": 18.5,
+      "type": "hit",
+      "note": "panel: singer"
+    },
+    {
+      "t": 20.2,
+      "type": "whoosh",
+      "note": "into the profiles screen"
+    },
+    {
+      "t": 21.3,
+      "type": "tick",
+      "note": "category chips scroll"
+    },
+    {
+      "t": 22.4,
+      "type": "reverse",
+      "note": "swell into team"
+    },
+    {
+      "t": 23.0,
+      "type": "whoosh",
+      "note": "cut to the team"
+    },
+    {
+      "t": 24.0,
+      "type": "pop",
+      "note": "slot: bayan"
+    },
+    {
+      "t": 24.4,
+      "type": "pop",
+      "note": "slot: dombra"
+    },
+    {
+      "t": 24.8,
+      "type": "pop",
+      "note": "slot: singer"
+    },
+    {
+      "t": 25.2,
+      "type": "pop",
+      "note": "slot: DJ"
+    },
+    {
+      "t": 25.9,
+      "type": "whoosh",
+      "note": "invitation flies out"
+    },
+    {
+      "t": 26.8,
+      "type": "notify",
+      "note": "musician receives invitation"
+    },
+    {
+      "t": 28.0,
+      "type": "tap",
+      "note": "Қабылдау"
+    },
+    {
+      "t": 28.15,
+      "type": "success",
+      "note": "invitation accepted"
+    },
+    {
+      "t": 28.7,
+      "type": "whoosh",
+      "note": "to the host's team list"
+    },
+    {
+      "t": 29.3,
+      "type": "success",
+      "note": "team member accepted"
+    },
+    {
+      "t": 29.6,
+      "type": "success",
+      "note": "team member accepted"
+    },
+    {
+      "t": 29.9,
+      "type": "success",
+      "note": "team member accepted"
+    },
+    {
+      "t": 30.4,
+      "type": "reverse",
+      "note": "swell into pricing"
+    },
+    {
+      "t": 31.0,
+      "type": "whoosh",
+      "note": "cut to pricing"
+    },
+    {
+      "t": 31.6,
+      "type": "count",
+      "note": "START price counts"
+    },
+    {
+      "t": 32.1,
+      "type": "count",
+      "note": "PRO price counts"
+    },
+    {
+      "t": 32.6,
+      "type": "count",
+      "note": "VIP price counts"
+    },
+    {
+      "t": 35.27,
+      "type": "tap",
+      "note": "VIP selected"
+    },
+    {
+      "t": 35.67,
+      "type": "whoosh",
+      "note": "to the TOP section"
+    },
+    {
+      "t": 36.7,
+      "type": "shimmer",
+      "note": "profile promoted to TOP"
+    },
+    {
+      "t": 38.4,
+      "type": "riser",
+      "note": "riser into the finale"
+    },
+    {
+      "t": 40.0,
+      "type": "boom",
+      "note": "finale: emblem slam + shockwave"
+    },
+    {
+      "t": 40.4,
+      "type": "shimmer",
+      "note": "gold particles"
+    },
+    {
+      "t": 42.4,
+      "type": "whoosh",
+      "note": "profession ribbons slide in"
+    },
+    {
+      "t": 44.0,
+      "type": "hit",
+      "note": "call to action"
+    }
   ]
 }

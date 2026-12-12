@@ -45,7 +45,7 @@ Outputs land in `output/`. Full instructions: [docs/EDITING_GUIDE.md](docs/EDITI
 | 15–23 s | Bayan, dombra, singer → their profiles | БАЯНИСТЕР · ДОМБЫРАШЫЛАР · ӘНШІЛЕР |
 | 23–31 s | Host builds a team, invite accepted | ӨЗ КОМАНДАҢДЫ ЖИНА! |
 | 31–40 s | TOP advertising, same prices | ҚЫЗМЕТІҢДІ ЖАРНАМАЛА! |
-| 40–48 s | Brand + call to register | АСАБАЛАР МЕН ӨНЕР АДАМДАРЫНА АРНАЛҒАН! · TOI MARKET · САРЫАҒАШ АУДАНЫ · ҚАЗІРДЕН БАСТАП ТІРКЕЛУГЕ ДАЙЫНДАЛЫҢЫЗ! |
+| 40–48 s | Brand + call to register | АСАБАЛАР МЕН ӨНЕР АДАМДАРЫНА АРНАЛҒАН! · TOI MARKET · profession ribbons · ҚАЗІРДЕН БАСТАП ТІРКЕЛУГЕ ДАЙЫНДАЛЫҢЫЗ! |
 
 Narration: save one ElevenLabs take of `output/PROFESSIONALS_ELEVENLABS_TEXT.txt` as
 `public/audio/pro/vo/full.mp3`, then `npm run pro:vo && npm run pro:mix`.

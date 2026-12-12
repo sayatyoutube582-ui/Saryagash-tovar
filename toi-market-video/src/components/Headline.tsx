@@ -20,7 +20,9 @@ export const Headline: React.FC<{
   rule?: boolean;
   stagger?: number;
   shadow?: boolean;
-}> = ({lines, inAt = 0, outAt = 9999, top = 250, size = 92, align = 'center', rule = true, stagger = 3, shadow = true}) => {
+  /** Words hit the screen from a large scale instead of rising out of a mask. */
+  slam?: boolean;
+}> = ({lines, inAt = 0, outAt = 9999, top = 250, size = 92, align = 'center', rule = true, stagger = 3, shadow = true, slam = false}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const out = prog(frame, outAt, outAt + 10, easeIn);
@@ -49,9 +51,9 @@ export const Headline: React.FC<{
             {line.text.split(' ').map((w) => {
               const i = wordIndex++;
               const s = spr(frame, fps, inAt + i * stagger, 16, 0.7);
-              const blur = (1 - prog(frame, inAt + i * stagger, inAt + i * stagger + 10)) * 10;
+              const blur = (1 - prog(frame, inAt + i * stagger, inAt + i * stagger + (slam ? 5 : 10))) * 10;
               return (
-                <div key={i} style={{overflow: 'hidden', paddingBottom: fs * 0.12, marginBottom: -fs * 0.1}}>
+                <div key={i} style={{overflow: slam ? 'visible' : 'hidden', paddingBottom: fs * 0.12, marginBottom: -fs * 0.1, opacity: slam ? Math.min(1, prog(frame, inAt + i * stagger, inAt + i * stagger + 3)) : 1}}>
                   <div
                     style={{
                       fontFamily: FONT.display,
@@ -60,7 +62,7 @@ export const Headline: React.FC<{
                       lineHeight: 1.08,
                       letterSpacing: '-0.012em',
                       whiteSpace: 'nowrap',
-                      transform: `translateY(${(1 - s) * 110}%)`,
+                      transform: slam ? `scale(${1 + 0.7 * (1 - prog(frame, inAt + i * stagger, inAt + i * stagger + 6, easeOut)) - 0.04 * Math.sin(Math.PI * prog(frame, inAt + i * stagger + 6, inAt + i * stagger + 12))})` : `translateY(${(1 - s) * 110}%)`,
                       filter: blur > 0.2 ? `blur(${blur}px)` : undefined,
                       ...(line.gold
                         ? {

@@ -32,6 +32,10 @@ Scenes: P1 0–7 s problem (host in an empty hall, empty calendar) · P2 7–15 
 advertising (START 300 ₸ / 24 сағат, PRO 700 ₸ / 3 күн, VIP 1000 ₸ / 7 күн) · P6 40–48 s brand + registration call.
 Dancers, sound operators and DJs appear as app categories; performer shots are host, bayan, dombra and singer.
 On-screen text lives in `src/pro/scenes.tsx`, app screens in `src/pro/screens.tsx`.
+Energy layer (`src/pro/ProVideo.tsx`): camera shake on every `boom` / `impact` / `hit` SFX cue, a small zoom pulse on
+each beat while the groove plays, zoom-through transitions and a gold light leak at every cut. Headlines with `slam`
+hit the screen from a large scale. The music uses `"energy": true` in `src/pro/timeline.json` (four-on-the-floor kick,
+sidechain pump, a short silence before the drop at 7 s, tom fills into each cut); remove it for the calmer bed.
 
 The sections below describe the customers ad; the same steps apply to the professionals ad with the `pro:`
 commands, `src/pro/` files and `audio.pro.config.json`. Customers-ad docs are prefixed `CUSTOMERS_`.

@@ -38,6 +38,7 @@ DUR = float(TL["durationSeconds"])
 N = int(SR * DUR)
 rng = np.random.default_rng(int(MUS.get("seed", 42)))
 
+ENERGY = bool(MUS.get("energy", False))  # punchier drums, sidechain pump, pre-drop gap, tom fills
 BPM = float(MUS.get("bpm", 120))
 BEAT = 60.0 / BPM
 
@@ -188,6 +189,8 @@ def build_music():
                 add(m, pluck(midi(ch[0]), 0.6, bright=0.4), tt, vel * 0.6, pan=-0.25)
         tt += six
         i += 1
+    if ENERGY:
+        return finish_music(m, energy_drums(chords, D3, A3, D4, F4, A4, G4), reveal_parts=(D3, A3, D4, F4, A4, G4))
     # Drums from 6 s to 33 s, breakdown before reveal
     for b in range(int(GROOVE / BEAT), int((REVEAL - 2) / BEAT)):
         tt = b * BEAT
@@ -227,8 +230,97 @@ def build_music():
     return out
 
 
+def tom(freq, gain=1.0):
+    n = int(0.3 * SR)
+    t = np.arange(n) / SR
+    f = freq * (1 + 0.6 * np.exp(-t * 30))
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 12) * gain
+
+
+def energy_drums(chords, D3, A3, D4, F4, A4, G4):
+    """Four-on-the-floor kick, claps on 2 & 4, 16th hats, tom fills into every scene cut."""
+    d = np.zeros((N, 2))
+    kicks = []
+    cuts = [float(sc["start"]) for sc in TL["scenes"][2:-1]]
+    b0 = int(np.ceil(GROOVE / BEAT - 1e-6))
+    for b in range(b0, int((REVEAL - 2) / BEAT)):
+        tt = b * BEAT  # same grid as the bass and the dombra
+        if any(c - BEAT * 1.01 < tt < c for c in cuts):  # fill: 4 toms instead of the beat
+            for j, fr in enumerate([180, 150, 120, 95]):
+                add(d, tom(fr, 0.5), tt + j * BEAT / 4, 1.0, pan=0.4 - j * 0.25)
+            continue
+        add(d, kick(1.1), tt, 0.62)
+        kicks.append(tt)
+        beat_in_bar = b % 4
+        if beat_in_bar in (1, 3):
+            n = int(0.2 * SR)
+            cl = hp_fast(rng.uniform(-1, 1, n), 1100) * np.exp(-np.arange(n) / SR * 18)
+            add(d, cl, tt, 0.2, pan=0.05)
+            add(d, cl, tt + 0.012, 0.08, pan=-0.3)
+        for q in range(4):
+            add(d, hat(0.05 if q == 2 else 0.03), tt + q * BEAT / 4, 0.07 if q == 2 else 0.028, pan=0.35 if q % 2 else -0.2)
+    return d, kicks
+
+
+def finish_music(m, drums, reveal_parts):
+    d, kicks = drums
+    D3, A3, D4, F4, A4, G4 = reveal_parts
+    # sidechain pump: melodic bed ducks after each kick
+    duck = np.ones(N)
+    rel = int(0.2 * SR)
+    shape = 1 - 0.42 * np.exp(-np.arange(rel) / SR * 14)
+    for tt in kicks:
+        i = int(tt * SR)
+        j = min(N, i + rel)
+        duck[i:j] = np.minimum(duck[i:j], shape[: j - i])
+    m = m * duck[:, None]
+    # tension: the bed drops out for 0.32 s right before the drop
+    g0, g1 = int((GROOVE - 0.32) * SR), int(GROOVE * SR)
+    m[g0:g1] *= np.linspace(1, 0, g1 - g0)[:, None] ** 4
+    m = m + d
+    # riser + reveal
+    add(m, noise_sweep(2.0, 400, 9000, True), REVEAL - 2, 0.12)
+    reveal = [D3 - 12, D3, A3, D4, F4, A4]
+    add(m, pad([midi(n) for n in reveal], 8.0, cutoff=2600, detune=0.006), REVEAL, 0.28)
+    for j, n in enumerate([D4, F4, A4, D4 + 12]):
+        add(m, pluck(midi(n), 2.2, bright=0.85, decay=0.998), REVEAL + j * 0.09, 0.24, pan=-0.3 + j * 0.2)
+    # the groove returns under the call to action
+    for b in range(int(4.0 / BEAT), int(7.2 / BEAT)):
+        tt = REVEAL + b * BEAT
+        add(m, kick(0.9), tt, 0.45)
+        add(m, hat(0.04), tt + BEAT / 2, 0.05, pan=0.3)
+    for j, n in enumerate([A4, G4, F4, D4, A4, D4 + 12]):
+        add(m, pluck(midi(n), 0.8, bright=0.75), REVEAL + 2.4 + j * 0.125, 0.15, pan=0.2)
+    out = m.copy()
+    for dl, g in [(0.031, 0.25), (0.067, 0.18), (0.113, 0.12), (0.19, 0.08)]:
+        k_ = int(dl * SR)
+        out[k_:, 0] += m[:-k_, 1] * g
+        out[k_:, 1] += m[:-k_, 0] * g
+    fi = int(0.05 * SR)
+    out[:fi] *= np.linspace(0, 1, fi)[:, None]
+    fo = int(1.2 * SR)
+    out[-fo:] *= np.linspace(1, 0, fo)[:, None] ** 1.5
+    return out
+
+
 # ---------------------------------------------------------------- SFX
 def sfx_signal(kind):
+    if kind == "boom":
+        n = int(2.2 * SR)
+        t = np.arange(n) / SR
+        f = 32 + 110 * np.exp(-t * 18)
+        sub = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 1.6)
+        crack = hp_fast(rng.uniform(-1, 1, n), 1800) * np.exp(-t * 40) * 0.5
+        body = lp_fast(rng.uniform(-1, 1, n), 900) * np.exp(-t * 4) * 0.45
+        tail = lp_fast(rng.uniform(-1, 1, n), 4000) * np.exp(-t * 2.2) * 0.12
+        return np.tanh((sub + crack + body + tail) * 1.4) * 0.95
+    if kind == "reverse":
+        n = int(0.6 * SR)
+        t = np.arange(n) / SR
+        s = hp_fast(lp_fast(rng.uniform(-1, 1, n), 9000), 600)
+        s += np.sin(2 * np.pi * 220 * t) * 0.3 + np.sin(2 * np.pi * 330 * t) * 0.2
+        e = (t / t[-1]) ** 3
+        return s * e * 0.6
     if kind == "whoosh":
         n = int(0.55 * SR)
         s = rng.uniform(-1, 1, n)

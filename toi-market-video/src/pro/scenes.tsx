@@ -146,9 +146,8 @@ export const P1Problem: React.FC = () => {
           <Vignette strength={0.75} />
         </AbsoluteFill>
       )}
-      <AbsoluteFill style={{background: '#000', opacity: 1 - prog(f, 0, 12)}} />
       <TopShade />
-      <Headline lines={[{text: 'АСАБАСЫЗ БА?', gold: true}]} inAt={12} outAt={96} top={300} size={120} />
+      <Headline lines={[{text: 'АСАБАСЫЗ БА?', gold: true}]} inAt={1} outAt={96} top={300} size={124} slam />
       <Headline lines={[{text: 'ТОЙҒА ТАПСЫРЫС'}, {text: 'ІЗДЕП ЖҮРСІЗ БЕ?', gold: true}]} inAt={108} outAt={198} top={240} size={94} />
       <Grain />
     </AbsoluteFill>
@@ -156,6 +155,46 @@ export const P1Problem: React.FC = () => {
 };
 
 // =================================================================== P2 — hosts: stage → order listings
+const FLOAT_CARDS = [
+  {type: 'Үйлену тойы', date: '20 маусым', need: 'Асаба · Әнші', x: 24, y: 760, rot: -7, depth: 1.0, at: 45},
+  {type: 'Қыз ұзату', date: '5 шілде', need: 'Асаба · Баянист', x: 700, y: 1010, rot: 6, depth: 0.9, at: 55},
+  {type: 'Мерейтой', date: '28 шілде', need: 'Асаба · DJ', x: 40, y: 1330, rot: -4, depth: 0.82, at: 65},
+];
+
+const FloatCard: React.FC<{c: (typeof FLOAT_CARDS)[number]; lf: number; fps: number; exit: number}> = ({c, lf, fps, exit}) => {
+  const sp = spr(lf, fps, c.at, 13, 0.7);
+  if (lf < c.at) return null;
+  const fromX = 540 - 170 - c.x;
+  const fromY = 1080 - c.y;
+  const bob = Math.sin((lf + c.at) / 18) * 10;
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: c.x,
+        top: c.y,
+        width: 360,
+        padding: '22px 24px',
+        borderRadius: 26,
+        background: 'linear-gradient(160deg, rgba(28,38,78,0.92), rgba(10,16,40,0.92))',
+        border: `1.5px solid rgba(214,178,94,0.7)`,
+        boxShadow: `0 30px 70px rgba(0,0,0,0.55), 0 0 40px rgba(214,178,94,${0.18 * sp})`,
+        transform: `translate(${(1 - sp) * fromX}px, ${(1 - sp) * fromY + bob - exit * 80}px) rotate(${c.rot * sp}deg) scale(${(0.3 + 0.7 * sp) * c.depth})`,
+        opacity: Math.min(1, sp * 1.5) * (1 - exit),
+        fontFamily: FONT.sans,
+        color: C.white,
+      }}
+    >
+      <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
+        <div style={{fontWeight: 800, fontSize: 30, whiteSpace: 'nowrap'}}>{c.type}</div>
+        <div style={{fontSize: 18, fontWeight: 800, color: C.navy900, background: GOLD_GRADIENT, borderRadius: 999, padding: '4px 12px'}}>ЖАҢА</div>
+      </div>
+      <div style={{marginTop: 8, fontSize: 24, color: 'rgba(251,246,236,0.7)'}}>{c.date}</div>
+      <div style={{marginTop: 12, fontSize: 24, fontWeight: 700, color: C.goldLight}}>{c.need}</div>
+    </div>
+  );
+};
+
 const P2_PHONE = 105;
 const P2_TAP = 186;
 
@@ -176,6 +215,7 @@ const CheeringHands: React.FC<{f: number}> = ({f}) => (
 
 export const P2Hosts: React.FC = () => {
   const f = useCurrentFrame();
+  const {fps} = useVideoConfig();
   const zoom = prog(f, P2_PHONE - 8, P2_PHONE + 10, easeInOut);
   const phoneIn = prog(f, P2_PHONE - 6, P2_PHONE + 14, easeOut);
   const lf = f - P2_PHONE;
@@ -204,11 +244,14 @@ export const P2Hosts: React.FC = () => {
               <Tap x={195} y={288} p={prog(f, P2_TAP - 4, P2_TAP + 12, (x) => x)} />
             </Phone>
           </div>
+          {FLOAT_CARDS.map((c) => (
+            <FloatCard key={c.type} c={c} lf={lf} fps={fps} exit={prog(f, 222, 236, easeIn)} />
+          ))}
           <GoldParticles count={20} seed={215} opacity={0.2 + 0.4 * sentP} />
         </AbsoluteFill>
       )}
       <TopShade />
-      <Headline lines={[{text: 'АСАБАЛАРҒА'}, {text: 'ЖАҢА МҮМКІНДІК!', gold: true}]} inAt={6} outAt={P2_PHONE - 6} top={240} size={98} />
+      <Headline lines={[{text: 'АСАБАЛАРҒА'}, {text: 'ЖАҢА МҮМКІНДІК!', gold: true}]} inAt={4} outAt={P2_PHONE - 6} top={240} size={98} slam stagger={4} />
       <Headline lines={[{text: 'ТОЙ ТАПСЫРЫСТАРЫ'}, {text: 'БІР ЖЕРДЕ!', gold: true}]} inAt={P2_PHONE + 8} outAt={228} top={240} size={92} />
       <ConceptNote p={prog(f, P2_PHONE + 10, P2_PHONE + 30) * (1 - prog(f, 226, 236))} top={1700} />
       <Grain />
@@ -217,6 +260,16 @@ export const P2Hosts: React.FC = () => {
 };
 
 // =================================================================== P3 — musicians
+const Waveform: React.FC<{f: number; top: number; p: number}> = ({f, top, p}) => (
+  <div style={{position: 'absolute', left: 90, right: 90, top, height: 140, display: 'flex', alignItems: 'center', justifyContent: 'space-between', opacity: 0.75 * p}}>
+    {Array.from({length: 36}).map((_, i) => {
+      const env = Math.sin((i / 35) * Math.PI);
+      const h = 10 + 120 * env * (0.35 + 0.65 * Math.abs(Math.sin(f / 4.3 + i * 0.7) * Math.cos(f / 7.1 + i * 1.9)));
+      return <div key={i} style={{width: 9, height: h * p, borderRadius: 5, background: 'linear-gradient(180deg, #F3DB9A, #B8862E)', boxShadow: '0 0 12px rgba(243,219,154,0.5)'}} />;
+    })}
+  </div>
+);
+
 const P3_AT = [0, 52, 104];
 const P3_PHONE = 156;
 const P3_LABELS = ['БАЯНИСТЕР', 'ДОМБЫРАШЫЛАР', 'ӘНШІЛЕР'];
@@ -232,6 +285,8 @@ export const P3Musicians: React.FC = () => {
         <AbsoluteFill style={{transform: `scale(${1.08 - 0.08 * prog(f, P3_AT[cur], P3_AT[cur] + 8, easeOut)})`, opacity: 1 - phoneIn}}>
           <Panel def={PANELS[cur]} f={f - P3_AT[cur] + 10} i={cur} />
           <PanelLabel text={P3_LABELS[cur]} p={prog(f, P3_AT[cur] + 3, P3_AT[cur] + 12)} />
+          <Waveform f={f} top={1600} p={prog(f, 4, 16)} />
+          <AbsoluteFill style={{background: '#FFF1CF', mixBlendMode: 'screen', opacity: cur > 0 ? 0.55 * (1 - prog(f, P3_AT[cur], P3_AT[cur] + 6)) : 0}} />
           {/* wedding atmosphere: warm garland of lights at the top */}
           <svg width={1080} height={300} viewBox="0 0 1080 300" style={{position: 'absolute', top: 560, left: 0, opacity: 0.6}}>
             <path d="M -20 40 Q 540 200 1100 40" stroke="#3a2a1a" strokeWidth={2} fill="none" />
@@ -290,7 +345,13 @@ export const P4Team: React.FC = () => {
           <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0}}>
             {SLOTS.map((s, i) => {
               const link = prog(f, s.at + 8, s.at + 20);
-              return <line key={i} x1={540} y1={1080} x2={540 + (s.x - 540) * link} y2={1080 + (s.y - 1080) * link} stroke={C.gold} strokeWidth={2.5} strokeDasharray="8 8" opacity={0.6 * link} />;
+              const k = ((f * 0.035 + i * 0.25) % 1) * link;
+              return (
+                <g key={i}>
+                  <line x1={540} y1={1080} x2={540 + (s.x - 540) * link} y2={1080 + (s.y - 1080) * link} stroke={C.gold} strokeWidth={2.5} strokeDasharray="8 8" opacity={0.6 * link} />
+                  {link > 0.99 && <circle cx={540 + (s.x - 540) * k} cy={1080 + (s.y - 1080) * k} r={9} fill={C.goldLight} opacity={0.9} style={{filter: 'drop-shadow(0 0 8px #F3DB9A)'}} />}
+                </g>
+              );
             })}
             <g transform={`translate(540 1640) scale(${1.0 + 0.04 * prog(f, 0, 90)})`}>
               <HostWithPhone />
@@ -350,7 +411,7 @@ export const P4Team: React.FC = () => {
         </AbsoluteFill>
       )}
       <TopShade />
-      <Headline lines={[{text: 'ӨЗ КОМАНДАҢДЫ'}, {text: 'ЖИНА!', gold: true, size: 120}]} inAt={4} outAt={228} top={220} size={92} />
+      <Headline lines={[{text: 'ӨЗ КОМАНДАҢДЫ'}, {text: 'ЖИНА!', gold: true, size: 120}]} inAt={4} outAt={228} top={220} size={92} slam stagger={5} />
       <Grain />
     </AbsoluteFill>
   );
@@ -360,7 +421,50 @@ export const P4Team: React.FC = () => {
 export const P5Top: React.FC = () => <Scene5Top headline={[{text: 'ҚЫЗМЕТІҢДІ'}, {text: 'ЖАРНАМАЛА!', gold: true}]} total={270} delay={20} />;
 
 // =================================================================== P6 — finale
-const P6_DISTRICT = 80;
+const P6_RIBBON = 70;
+const ROLES = ['АСАБА', 'БАЯНИСТ', 'ДОМБЫРАШЫ', 'ӘНШІ', 'БИШІ', 'DJ', 'ДЫБЫС ОПЕРАТОРЫ'];
+
+const RoleRibbon: React.FC<{f: number; top: number; dir: 1 | -1; filled?: boolean; p: number}> = ({f, top, dir, filled, p}) => {
+  const items = [...ROLES, ...ROLES, ...ROLES];
+  const shift = ((f * 2.6) % 1400) * dir;
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        top,
+        left: 0,
+        width: 1080,
+        height: 74,
+        overflow: 'hidden',
+        opacity: p,
+        transform: `translateX(${(1 - p) * 200 * dir}px)`,
+        WebkitMaskImage: 'linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent)',
+        maskImage: 'linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent)',
+      }}
+    >
+      <div style={{display: 'flex', gap: 18, position: 'absolute', left: dir === 1 ? -1400 + shift : shift, top: 6, whiteSpace: 'nowrap'}}>
+        {items.map((r, i) => (
+          <div
+            key={i}
+            style={{
+              padding: '10px 26px',
+              borderRadius: 999,
+              border: `2px solid ${C.gold}`,
+              background: filled ? 'rgba(214,178,94,0.18)' : 'rgba(10,16,40,0.6)',
+              fontFamily: FONT.display,
+              fontWeight: 800,
+              fontSize: 30,
+              letterSpacing: '0.08em',
+              color: filled ? C.white : C.goldLight,
+            }}
+          >
+            {r}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
 const P6_CTA = 120;
 
 export const P6Final: React.FC = () => {
@@ -370,7 +474,9 @@ export const P6Final: React.FC = () => {
   const draw = prog(f, 10, 58, easeInOut);
   const markS = spr(f, fps, 8, 16, 1);
   const wordP = prog(f, 40, 70, easeOut);
-  const distP = prog(f, P6_DISTRICT, P6_DISTRICT + 16, easeOut);
+  const ribbonP = prog(f, P6_RIBBON, P6_RIBBON + 18, easeOut);
+  const wave = prog(f, 2, 34, easeOut);
+  const shine = prog(f, P6_CTA + 20, P6_CTA + 44, easeInOut);
   const cta = spr(f, fps, P6_CTA, 13, 0.8);
   const beam = (a: number, x: number, k: number) => (
     <div
@@ -402,18 +508,17 @@ export const P6Final: React.FC = () => {
       </div>
       <GoldParticles count={80} seed={260} opacity={0.9} speed={0.8} />
       <Headline lines={[{text: 'АСАБАЛАР МЕН ӨНЕР', size: 62}, {text: 'АДАМДАРЫНА АРНАЛҒАН!', gold: true, size: 62}]} inAt={8} top={250} rule={false} stagger={3} />
+      {/* shockwave from the emblem slam */}
+      <div style={{position: 'absolute', left: 540 - 700 * wave, top: 720 - 700 * wave, width: 1400 * wave, height: 1400 * wave, borderRadius: '50%', border: `${6 * (1 - wave) + 1}px solid ${C.goldLight}`, opacity: 0.8 * (1 - wave), boxShadow: `0 0 60px rgba(243,219,154,${0.6 * (1 - wave)})`}} />
       <div style={{position: 'absolute', left: 540 - 140, top: 580, transform: `scale(${0.6 + 0.4 * markS})`}}>
         <LogoMark size={280} draw={draw} fill={prog(f, 46, 64)} glow={0.5 + 0.5 * flash + 0.2 * Math.sin(f / 15)} id="pro6" />
       </div>
       <div style={{position: 'absolute', left: 0, right: 0, top: 910, display: 'flex', justifyContent: 'center', opacity: wordP, filter: wordP < 1 ? `blur(${(1 - wordP) * 10}px)` : undefined}}>
         <Wordmark fontSize={108} tracking={0.16 + (1 - wordP) * 0.4} sheen={prog(f, 70, 110)} />
       </div>
-      <div style={{position: 'absolute', top: 1058, left: 0, right: 0, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 22, opacity: distP, transform: `translateY(${(1 - distP) * 16}px)`}}>
-        <div style={{height: 2, width: 90 * distP, background: C.gold}} />
-        <div style={{fontFamily: FONT.display, fontWeight: 800, fontSize: 44, letterSpacing: '0.22em', paddingLeft: '0.22em', color: C.goldLight}}>САРЫАҒАШ АУДАНЫ</div>
-        <div style={{height: 2, width: 90 * distP, background: C.gold}} />
-      </div>
-      <div style={{position: 'absolute', left: 0, right: 0, top: 1170, display: 'flex', justifyContent: 'center', opacity: Math.min(1, cta * 1.4)}}>
+      <RoleRibbon f={f} top={1050} dir={-1} p={ribbonP} />
+      <RoleRibbon f={f} top={1136} dir={1} filled p={prog(f, P6_RIBBON + 6, P6_RIBBON + 24, easeOut)} />
+      <div style={{position: 'absolute', left: 0, right: 0, top: 1262, display: 'flex', justifyContent: 'center', opacity: Math.min(1, cta * 1.4)}}>
         <div
           style={{
             transform: `scale(${cta * (1 + 0.015 * Math.sin(f / 8))})`,
@@ -426,8 +531,11 @@ export const P6Final: React.FC = () => {
             fontWeight: 900,
             color: C.navy900,
             lineHeight: 1.12,
+            position: 'relative',
+            overflow: 'hidden',
           }}
         >
+          <div style={{position: 'absolute', top: -40, bottom: -40, width: 120, left: -200 + shine * 1100, transform: 'skewX(-20deg)', background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.75), transparent)'}} />
           <div style={{fontSize: 50}}>ҚАЗІРДЕН БАСТАП</div>
           <div style={{fontSize: 50}}>ТІРКЕЛУГЕ ДАЙЫНДАЛЫҢЫЗ!</div>
         </div>
