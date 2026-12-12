@@ -18,7 +18,7 @@ Format: 1080×1920, 30 fps, 43 s (1290 frames). Timecodes are `MM:SS:FF`.
 
 - **Visual:** Evening family home, wedding preparations, customer searching on a smartphone; push-in to the phone and a cloud of unanswered questions.
 - **On-screen:** “ТОЙҒА АДАМ ІЗДЕП ЖҮРСІЗ БЕ?”
-- **Voice-over:** Той жақындап қалды... Асаба, әнші, музыкант іздеп әлі жүрсіз бе?
+- **Voice-over:** Той жақындап қалды... Асаба, әнші, музыкант іздеп, әлі жүрсіз бе?
 
 ### S2 — ШЕШІМ / THE SOLUTION (6–12 s)
 

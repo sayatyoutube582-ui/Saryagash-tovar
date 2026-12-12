@@ -19,6 +19,13 @@ How to finish, change and re-render the TOI MARKET commercial.
 
 ## 2. Adding the ElevenLabs voice-over (no re-render)
 
+**Easiest way:** use `output/ELEVENLABS_VOICEOVER.txt` (ready-to-paste lines, settings, v3 tags).
+Generate the 6 lines as separate files, save them as `public/audio/vo/s1.wav … s6.wav`, then run
+`npm run vo` (places each line on its cue, trims silence, checks that it fits, writes `voiceover.wav`)
+and `npm run mix`.
+
+**Manual way:**
+
 1. Record the narration from `output/VOICEOVER_SCRIPT.txt` (use the "TTS нұсқасы" lines for ElevenLabs).
 2. Assemble it into ONE file that starts at 00:00 and lasts ≤ 43 s, with each line starting inside its window
    (use `TOI_MARKET_TIKTOK_PREVIEW.mp4` or `VOICEOVER_CUES.srt` to place them).
