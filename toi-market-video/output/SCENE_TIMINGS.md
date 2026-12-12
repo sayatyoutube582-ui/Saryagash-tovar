@@ -10,7 +10,7 @@ Format: 1080×1920, 30 fps, 43 s (1290 frames). Timecodes are `MM:SS:FF`.
 | S3 | АСАБА ТАҢДАУ / FINDING A HOST | 00:12:00 | 00:19:00 | 360–569 | АСАБАНЫ ӨЗІҢІЗ ТАҢДАҢЫЗ! | 00:12:09–00:18:18 |
 | S4 | КОМАНДА ЖИНАУ / BUILDING A TEAM | 00:19:00 | 00:27:00 | 570–809 | КОМАНДАҢЫЗДЫ БІР ЖЕРДЕН ЖИНАҢЫЗ! | 00:19:09–00:26:15 |
 | S5 | TOP ЖАРНАМА / TOP ADVERTISING | 00:27:00 | 00:35:00 | 810–1049 | ӨЗІҢІЗДІ ЖАРНАМАЛАҢЫЗ! | 00:27:09–00:34:15 |
-| S6 | БРЕНД / FINAL BRAND REVEAL | 00:35:00 | 00:43:00 | 1050–1289 | TOI MARKET / САРЫАҒАШ АУДАНЫНЫҢ ТОЙ ҚЫЗМЕТТЕРІ БІР ПЛАТФОРМАДА! / ЖАҚЫНДА! | 00:35:18–00:42:06 |
+| S6 | БРЕНД / FINAL BRAND REVEAL | 00:35:00 | 00:43:00 | 1050–1289 | TOI MARKET / ТОЙ ҚЫЗМЕТТЕРІ БІР ПЛАТФОРМАДА! / ЖАҚЫНДА! | 00:35:18–00:42:06 |
 
 ## Scene contents
 
@@ -47,8 +47,8 @@ Format: 1080×1920, 30 fps, 43 s (1290 frames). Timecodes are `MM:SS:FF`.
 ### S6 — БРЕНД / FINAL BRAND REVEAL (35–43 s)
 
 - **Visual:** Wedding celebration hall in soft focus, gold particles, light sweep, shanyrak emblem draws itself, wordmark, tagline, ЖАҚЫНДА badge, clean end frame.
-- **On-screen:** “TOI MARKET”, “САРЫАҒАШ АУДАНЫНЫҢ ТОЙ ҚЫЗМЕТТЕРІ БІР ПЛАТФОРМАДА!”, “ЖАҚЫНДА!”
-- **Voice-over:** TOI MARKET. Сарыағаш ауданының той қызметтері — бір платформада. Жақында!
+- **On-screen:** “TOI MARKET”, “ТОЙ ҚЫЗМЕТТЕРІ БІР ПЛАТФОРМАДА!”, “ЖАҚЫНДА!”
+- **Voice-over:** TOI MARKET. Той қызметтері — бір платформада. Жақында!
 
 ## Sound-effect cues (sound_effects.wav)
 

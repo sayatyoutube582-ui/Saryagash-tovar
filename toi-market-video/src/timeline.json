@@ -59,8 +59,8 @@
       "name": "БРЕНД / FINAL BRAND REVEAL",
       "start": 35,
       "end": 43,
-      "onScreenText": ["TOI MARKET", "САРЫАҒАШ АУДАНЫНЫҢ ТОЙ ҚЫЗМЕТТЕРІ БІР ПЛАТФОРМАДА!", "ЖАҚЫНДА!"],
-      "voiceover": "TOI MARKET. Сарыағаш ауданының той қызметтері — бір платформада. Жақында!",
+      "onScreenText": ["TOI MARKET", "ТОЙ ҚЫЗМЕТТЕРІ БІР ПЛАТФОРМАДА!", "ЖАҚЫНДА!"],
+      "voiceover": "TOI MARKET. Той қызметтері — бір платформада. Жақында!",
       "voiceoverWindow": [35.6, 42.2],
       "visual": "Wedding celebration hall in soft focus, gold particles, light sweep, shanyrak emblem draws itself, wordmark, tagline, ЖАҚЫНДА badge, clean end frame."
     }

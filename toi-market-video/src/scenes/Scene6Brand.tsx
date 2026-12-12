@@ -87,8 +87,8 @@ export const Scene6Brand: React.FC = () => {
       </div>
       {/* tagline */}
       <div style={{position: 'absolute', left: 60, right: 60, top: 1130, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, opacity: tagP * (1 - tagOut), transform: `translateY(${(1 - tagP) * 30}px)`}}>
-        {['САРЫАҒАШ АУДАНЫНЫҢ', 'ТОЙ ҚЫЗМЕТТЕРІ'].map((l) => (
-          <div key={l} style={{fontFamily: FONT.display, fontWeight: 800, fontSize: 58, color: C.white, letterSpacing: '0.01em', textShadow: '0 4px 24px rgba(0,0,0,0.7)'}}>
+        {['ТОЙ ҚЫЗМЕТТЕРІ'].map((l) => (
+          <div key={l} style={{fontFamily: FONT.display, fontWeight: 800, fontSize: 66, color: C.white, letterSpacing: '0.01em', textShadow: '0 4px 24px rgba(0,0,0,0.7)'}}>
             {l}
           </div>
         ))}
@@ -96,7 +96,7 @@ export const Scene6Brand: React.FC = () => {
           style={{
             fontFamily: FONT.display,
             fontWeight: 900,
-            fontSize: 64,
+            fontSize: 74,
             backgroundImage: `linear-gradient(180deg, ${C.goldLight}, ${C.gold})`,
             WebkitBackgroundClip: 'text',
             backgroundClip: 'text',

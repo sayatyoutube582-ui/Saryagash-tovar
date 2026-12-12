@@ -31,7 +31,7 @@ Outputs land in `output/`. Full instructions: [docs/EDITING_GUIDE.md](docs/EDITI
 | 12–19 s | Host on stage → host profiles, ratings, prices, portfolio, selection | АСАБАНЫ ӨЗІҢІЗ ТАҢДАҢЫЗ! |
 | 19–27 s | Bayan, dombra, singer, DJ → host's order, applications, team invitations | КОМАНДАҢЫЗДЫ БІР ЖЕРДЕН ЖИНАҢЫЗ! |
 | 27–35 s | TOP advertising: START 300 ₸ / 24 сағат, PRO 700 ₸ / 3 күн, VIP 1000 ₸ / 7 күн | ӨЗІҢІЗДІ ЖАРНАМАЛАҢЫЗ! |
-| 35–43 s | Brand reveal over a wedding celebration | TOI MARKET · САРЫАҒАШ АУДАНЫНЫҢ ТОЙ ҚЫЗМЕТТЕРІ БІР ПЛАТФОРМАДА! · ЖАҚЫНДА! |
+| 35–43 s | Brand reveal over a wedding celebration | TOI MARKET · ТОЙ ҚЫЗМЕТТЕРІ БІР ПЛАТФОРМАДА! · ЖАҚЫНДА! |
 
 ## Notes
 
