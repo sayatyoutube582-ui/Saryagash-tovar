@@ -1,18 +1,52 @@
 # TOI MARKET — Editing guide
 
-How to finish, change and re-render the TOI MARKET commercial.
+How to finish, change and re-render the TOI MARKET commercials. The project holds **two ads**
+that share the same components, app design system and audio pipeline:
 
-## 1. Deliverables
+| Ad | Audience | Length | Composition | Timeline | Audio config | Select with |
+|---|---|---|---|---|---|---|
+| **Professionals** | hosts, bayan / dombra players, singers, DJs, dancers, sound operators: register | 48 s | `TOIMarketPro` (P1–P6) | `src/pro/timeline.json` | `audio.pro.config.json` | `npm run pro:*` (`AD=pro`) |
+| **Customers** | families organising a wedding | 43 s | `TOIMarketAd` (S1–S6) | `src/timeline.json` | `audio.config.json` | `npm run …` (`AD=customers`) |
+
+`ads.json` maps each ad to its files; every script reads the `AD` environment variable (default `customers`).
+
+## 0. Professionals ad (48 s)
+
+| File | What it is |
+|---|---|
+| `output/TOI_MARKET_PROFESSIONALS_TIKTOK.mp4` | Clean master: 1080×1920, 30 fps, H.264 + AAC 48 kHz, 48 s. Music + SFX; room left for narration. |
+| `output/TOI_MARKET_PROFESSIONALS_PREVIEW.mp4` | Same cut with timecode, scene name and narration-cue guides. **Do not publish.** |
+| `output/TOI_MARKET_PROFESSIONALS_AUDIO_MIX.wav` | Audio mix of the current master. |
+| `output/CUSTOMERS_VOICEOVER_SCRIPT.txt` | Kazakh narration with timecodes and voice-over windows. |
+| `output/PROFESSIONALS_ELEVENLABS_TEXT.txt` | Plain narration text without timecodes, ready to paste into ElevenLabs. |
+| `output/SCENE_TIMINGS.md` · `VOICEOVER_CUES.srt` · `TIMING_MARKERS.csv` | Scene table, SFX cues, music map, NLE guides. |
+| `public/audio/pro/background_music.wav` · `sound_effects.wav` | Generated music bed (116 BPM) and SFX track. |
+
+**Adding narration:** generate the whole text of `PROFESSIONALS_ELEVENLABS_TEXT.txt` as one take, save it as
+`public/audio/pro/vo/full.mp3`, then run `npm run pro:vo` (cuts it into six lines at the longest pauses and places
+each line on its cue; if a cut lands wrong, put `"splitAt": [t1, …, t5]` in seconds into `audio.pro.config.json → voiceover`)
+and `npm run pro:mix`. Alternatively save six separate files `public/audio/pro/vo/s1.wav … s6.wav`.
+
+Scenes: P1 0–7 s problem (host in an empty hall, empty calendar) · P2 7–15 s new opportunity (stage → order listings)
+· P3 15–23 s bayan / dombra / singer + their profiles · P4 23–31 s team building (invite accepted) · P5 31–40 s TOP
+advertising (START 300 ₸ / 24 сағат, PRO 700 ₸ / 3 күн, VIP 1000 ₸ / 7 күн) · P6 40–48 s brand + registration call.
+Dancers, sound operators and DJs appear as app categories; performer shots are host, bayan, dombra and singer.
+On-screen text lives in `src/pro/scenes.tsx`, app screens in `src/pro/screens.tsx`.
+
+The sections below describe the customers ad; the same steps apply to the professionals ad with the `pro:`
+commands, `src/pro/` files and `audio.pro.config.json`. Customers-ad docs are prefixed `CUSTOMERS_`.
+
+## 1. Deliverables (customers ad)
 
 | File | What it is |
 |---|---|
 | `output/TOI_MARKET_TIKTOK_FINAL.mp4` | Clean master: 1080×1920, 30 fps, H.264 + AAC 48 kHz, 43 s. Music + SFX now. Narration is added when `voiceover.wav` exists (see §2). |
 | `output/TOI_MARKET_TIKTOK_PREVIEW.mp4` | Same cut with burned-in guides for the voice-over session: timecode + frame number, scene name, the narration line for each voice-over window, and a progress bar. **Do not publish.** |
 | `output/TOI_MARKET_AUDIO_MIX.wav` | The audio mix of the current master (for NLE editors). |
-| `output/VOICEOVER_SCRIPT.txt` | Kazakh narration with timecodes, voice-over windows and TTS-ready spelling. |
-| `output/SCENE_TIMINGS.md` | Scene table, SFX cue list, music map. |
-| `output/VOICEOVER_CUES.srt` | Narration windows as subtitles: import into Premiere / Resolve / CapCut as a guide track. |
-| `output/TIMING_MARKERS.csv` | Scene, voice-over and SFX markers (seconds + timecode). |
+| `output/CUSTOMERS_VOICEOVER_SCRIPT.txt` | Kazakh narration with timecodes, voice-over windows and TTS-ready spelling. |
+| `output/CUSTOMERS_SCENE_TIMINGS.md` | Scene table, SFX cue list, music map. |
+| `output/CUSTOMERS_VOICEOVER_CUES.srt` | Narration windows as subtitles: import into Premiere / Resolve / CapCut as a guide track. |
+| `output/CUSTOMERS_TIMING_MARKERS.csv` | Scene, voice-over and SFX markers (seconds + timecode). |
 | `public/audio/background_music.wav` | Original generated music bed (120 BPM, D minor pentatonic, dombra-style plucks). To use other music, set `music.file` (and `startSeconds`) in `audio.config.json`. |
 | `public/audio/sound_effects.wav` | All SFX on one track, timed to the picture. |
 | `public/brand/toi-market-logo.svg` | Editable temporary vector logo (emblem + wordmark). |
@@ -26,7 +60,7 @@ and `npm run mix`.
 
 **Manual way:**
 
-1. Record the narration from `output/VOICEOVER_SCRIPT.txt` (use the "TTS нұсқасы" lines for ElevenLabs).
+1. Record the narration from `output/CUSTOMERS_VOICEOVER_SCRIPT.txt` (use the "TTS нұсқасы" lines for ElevenLabs).
 2. Assemble it into ONE file that starts at 00:00 and lasts ≤ 43 s, with each line starting inside its window
    (use `TOI_MARKET_TIKTOK_PREVIEW.mp4` or `VOICEOVER_CUES.srt` to place them).
 3. Save it as `public/audio/voiceover.wav` (WAV, 44.1 or 48 kHz, mono or stereo).
@@ -89,6 +123,9 @@ npm run render:video            # render the silent picture → output/.cache/vi
 npm run mix                     # mix audio, write FINAL + PREVIEW
 npm run docs                    # regenerate VO script, timings, markers
 npm run build                   # all of the above
+npm run pro:build               # professionals ad: pro:audio → pro:render → pro:mix → pro:docs
+npm run pro:vo                  # professionals ad: place narration from public/audio/pro/vo/
+COMP=TOIMarketPro node scripts/stills.mjs out 0.5 0 300   # QC stills of the professionals ad
 node scripts/stills.mjs out 0.5 0 300 600   # QC stills at given frames
 ```
 
@@ -107,6 +144,7 @@ Remotion downloads its own, or set `REMOTION_BROWSER=/path/to/chrome`.
 
 ## 6. Content rules kept in this cut
 
+- Professionals ad: no orders or income are promised; the order list is an interface example, the TOP screen states that the number of orders is not guaranteed, and the film ends on «ҚАЗІРДЕН БАСТАП ТІРКЕЛУГЕ ДАЙЫНДАЛЫҢЫЗ!» (get ready to register), not on a working sign-up.
 - All app screens are labelled “Қосымша әзірленуде · интерфейс үлгісі” (app in development, interface concept) and the film ends on **ЖАҚЫНДА!** (coming soon): no feature is presented as already available.
 - Profiles (names, ratings, prices, portfolio) are illustrative demo data, not real people.
 - The advertising screen states that the profile is shown in the TOP section for the chosen period and that **the number of orders is not guaranteed** (“Тапсырыс санына кепілдік берілмейді”).
